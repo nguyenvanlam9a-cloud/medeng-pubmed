@@ -1,4 +1,4 @@
-const CACHE_NAME = 'medeng-pubmed-v2';
+const CACHE_NAME = 'medeng-pubmed-v4';
 const APP_SHELL = [
   './',
   './index.html',

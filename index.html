@@ -647,23 +647,67 @@
       line-height: 1.3;
     }
 
-    /* Flashcard 3D */
+    /* Flashcard 3D & Smooth Transitions */
     .flashcard-stage {
-      perspective: 1100px;
-      margin: 10px 0 14px;
+      perspective: 1200px;
+      margin: 12px 0 16px;
+      overflow: hidden;
+      padding: 4px 2px 10px;
+    }
+
+    .flashcard-track {
+      will-change: transform, opacity;
+      transition: transform 0.24s cubic-bezier(0.4, 0, 1, 1), opacity 0.22s ease;
+    }
+
+    .flashcard-track.slide-out-left {
+      transform: translateX(-52px) scale(0.94);
+      opacity: 0;
+    }
+
+    .flashcard-track.slide-out-right {
+      transform: translateX(52px) scale(0.94);
+      opacity: 0;
+    }
+
+    .flashcard-track.slide-in {
+      animation: fcSlideIn 0.30s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes fcSlideIn {
+      from { opacity: 0; transform: translateX(42px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
     }
 
     .flashcard {
       position: relative;
       width: 100%;
-      min-height: 300px;
+      min-height: 320px;
       transform-style: preserve-3d;
-      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      -webkit-transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease;
       cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: pan-y;
+    }
+
+    .flashcard:active {
+      transform: scale(0.985);
     }
 
     .flashcard.flipped {
       transform: rotateY(180deg);
+    }
+
+    .flashcard.flipped:active {
+      transform: rotateY(180deg) scale(0.985);
+    }
+
+    @media (hover: hover) {
+      .flashcard:not(.flipped):hover .flashcard-front {
+        box-shadow: 0 14px 36px rgba(24, 78, 52, 0.14);
+      }
     }
 
     .flashcard-face {
@@ -672,26 +716,160 @@
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border);
+      border: 1.5px solid var(--glass-border);
       border-radius: var(--radius-xl);
       box-shadow: var(--glass-shadow);
-      padding: 22px 18px;
+      padding: 24px 20px;
       display: flex;
       flex-direction: column;
       justify-content: center;
       overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
     .flashcard-front {
+      transform: rotateY(0deg) translateZ(1px);
       align-items: center;
       text-align: center;
-      gap: 14px;
+      gap: 12px;
     }
 
     .flashcard-back {
-      transform: rotateY(180deg);
+      transform: rotateY(180deg) translateZ(1px);
       justify-content: flex-start;
       gap: 10px;
+    }
+
+    .flashcard.fb-again .flashcard-face { border-color: var(--status-red); box-shadow: 0 0 0 3px var(--status-red-bg); }
+    .flashcard.fb-hard .flashcard-face { border-color: var(--status-yellow); box-shadow: 0 0 0 3px var(--status-yellow-bg); }
+    .flashcard.fb-good .flashcard-face { border-color: var(--status-green); box-shadow: 0 0 0 3px var(--status-green-bg); }
+    .flashcard.fb-easy .flashcard-face { border-color: var(--status-blue); box-shadow: 0 0 0 3px var(--status-blue-bg); }
+
+    .srs-btn {
+      transition: transform 0.13s ease, filter 0.15s ease;
+    }
+    .srs-btn:active {
+      transform: scale(0.93);
+    }
+
+    /* Minimalist Vocabulary Row */
+    .vocab-item-minimal {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 13px 14px;
+      margin-bottom: 9px;
+      box-shadow: var(--glass-shadow-sm);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .vocab-item-minimal:active {
+      transform: scale(0.985);
+    }
+    @media (hover: hover) {
+      .vocab-item-minimal:hover {
+        border-color: var(--primary);
+        background: var(--glass-bg-strong);
+      }
+    }
+    .vocab-min-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    /* Vocabulary Detail Sections */
+    .detail-block {
+      background: var(--surface-soft);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .detail-label {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
+    }
+
+    /* Practice Selection & Session & Result */
+    .practice-deck-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 8px;
+    }
+    @media (min-width: 580px) {
+      .practice-deck-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    .p-deck-chip {
+      padding: 10px 11px;
+      border-radius: 14px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--surface-soft);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.13s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .p-deck-chip:active { transform: scale(0.97); }
+    .p-deck-chip.selected {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      box-shadow: 0 3px 10px rgba(29, 107, 71, 0.12);
+    }
+
+    .practice-mode-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      margin-top: 8px;
+    }
+    .p-mode-card {
+      padding: 12px;
+      border-radius: 15px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--surface-soft);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      transition: transform 0.13s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .p-mode-card:active { transform: scale(0.97); }
+    .p-mode-card.selected {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      box-shadow: 0 4px 12px rgba(29, 107, 71, 0.14);
+    }
+    .p-mode-icon { font-size: 20px; line-height: 1; }
+    .p-mode-title { font-size: 13.5px; font-weight: 700; color: var(--text-main); }
+    .p-mode-desc { font-size: 11.5px; color: var(--text-muted); line-height: 1.35; }
+
+    .session-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .flashcard, .flashcard-track, .progress-fill, .vocab-item-minimal, .srs-btn, .p-deck-chip, .p-mode-card {
+        transition: opacity 0.1s ease !important;
+        animation: none !important;
+      }
+      .flashcard-track.slide-out-left, .flashcard-track.slide-out-right {
+        transform: none !important;
+      }
     }
 
     .srs-buttons {
@@ -725,47 +903,7 @@
     .srs-good { background: var(--status-green-bg); color: var(--status-green); border-color: rgba(31, 138, 84, 0.25); }
     .srs-easy { background: var(--status-blue-bg); color: var(--status-blue); border-color: rgba(30, 111, 168, 0.25); }
 
-    /* Matching & Quiz */
-    .match-columns {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .match-tile {
-      width: 100%;
-      min-height: 54px;
-      padding: 10px 11px;
-      margin-bottom: 8px;
-      border-radius: 13px;
-      background: var(--glass-bg-strong);
-      border: 1.5px solid var(--glass-border);
-      text-align: left;
-      font-size: 13.5px;
-      font-weight: 600;
-      word-break: break-word;
-      transition: all 0.15s ease;
-    }
-
-    .match-tile.selected {
-      border-color: var(--accent);
-      background: var(--primary-soft);
-    }
-
-    .match-tile.matched {
-      border-color: var(--status-green);
-      background: var(--status-green-bg);
-      color: var(--status-green);
-      opacity: 0.65;
-      pointer-events: none;
-    }
-
-    .match-tile.wrong {
-      border-color: var(--status-red);
-      background: var(--status-red-bg);
-      color: var(--status-red);
-    }
-
+    /* Quiz, Mixed Practice & Feedback Animations */
     .choice-btn {
       width: 100%;
       min-height: 50px;
@@ -777,6 +915,11 @@
       text-align: left;
       font-size: 14.5px;
       font-weight: 500;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .choice-btn:active:not(:disabled) {
+      transform: scale(0.985);
     }
 
     .choice-btn.correct {
@@ -790,6 +933,296 @@
       background: var(--status-red-bg);
       border-color: var(--status-red);
       color: var(--status-red);
+    }
+
+    @keyframes pulseCorrect {
+      0% { box-shadow: 0 0 0 0 rgba(31, 138, 84, 0.34); }
+      70% { box-shadow: 0 0 0 10px rgba(31, 138, 84, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(31, 138, 84, 0); }
+    }
+
+    @keyframes pulseWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-4px); }
+      75% { transform: translateX(4px); }
+    }
+
+    .fb-correct-pulse {
+      border-color: rgba(31, 138, 84, 0.55) !important;
+      animation: pulseCorrect 0.45s ease;
+    }
+
+    .fb-wrong-pulse {
+      border-color: rgba(217, 119, 6, 0.55) !important;
+      animation: pulseWrong 0.32s ease;
+    }
+
+    /* Redesigned 3-Pillar Dashboard & Daily Goals */
+    .goal-row {
+      margin-top: 10px;
+    }
+
+    .goal-row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      margin-bottom: 5px;
+      gap: 8px;
+    }
+
+    .goal-celebrate {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: var(--status-green-bg);
+      border: 1px solid rgba(31, 138, 84, 0.25);
+      color: var(--status-green);
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dash-pillars-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 820px) {
+      .dash-pillars-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .dash-pillar-card {
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      padding: 15px;
+      box-shadow: var(--glass-shadow-sm);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dash-pillar-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: var(--accent);
+      opacity: 0.85;
+    }
+
+    .dash-pillar-card.pillar-learn::before { background: linear-gradient(90deg, #2e9e66, #6fd3a2); }
+    .dash-pillar-card.pillar-review::before { background: linear-gradient(90deg, #d9822b, #f0b86e); }
+    .dash-pillar-card.pillar-test::before { background: linear-gradient(90deg, #2573b8, #6db3e8); }
+
+    .pillar-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pillar-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .pillar-metrics {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pillar-metric-pill {
+      flex: 1;
+      min-width: 72px;
+      padding: 7px 9px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+    }
+
+    .pillar-metric-pill .pm-val {
+      font-size: 17px;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .pillar-metric-pill .pm-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .pillar-controls {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .pillar-controls .select {
+      min-height: 36px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      flex: 1;
+      min-width: 110px;
+    }
+
+    .review-mode-pills {
+      display: flex;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .review-mode-pill {
+      flex: 1;
+      min-height: 34px;
+      padding: 6px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .review-mode-pill.active {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      color: var(--accent);
+    }
+
+    /* Mixed Practice Breakdown & Settings Toggle */
+    .mixed-type-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--primary-soft);
+      color: var(--accent);
+    }
+
+    .srs-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+
+    .srs-status-pill.active-srs {
+      background: var(--status-green-bg);
+      color: var(--status-green);
+    }
+
+    .srs-status-pill.practice-only {
+      background: var(--glass-bg-strong);
+      color: var(--text-muted);
+      border: 1px solid var(--glass-border);
+    }
+
+    .breakdown-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      text-align: left;
+      margin-top: 10px;
+    }
+
+    .breakdown-row {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+    }
+
+    .wrong-word-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      text-align: left;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      inset: 0;
+      background: rgba(120, 140, 130, 0.32);
+      border-radius: 999px;
+      transition: background 0.2s ease;
+      cursor: pointer;
+    }
+
+    .toggle-slider::before {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 22px;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      border-radius: 50%;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.18);
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-slider {
+      background: var(--accent);
+    }
+
+    .toggle-switch input:checked + .toggle-slider::before {
+      transform: translateX(20px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .fb-correct-pulse, .fb-wrong-pulse { animation: none !important; }
+      .choice-btn { transition: none !important; }
     }
 
     /* PubMed Article Cards */
@@ -1359,29 +1792,140 @@
       </div>
       <div id="cdnBanner" class="notice-banner hidden"></div>
 
-      <!-- VIEW 1: HOME -->
+      <!-- VIEW 1: HOME (LEARNING DASHBOARD) -->
       <section class="view active" id="view-home">
+        <!-- Daily Goal Progress & Compact Learning Streak -->
         <div class="glass-card">
-          <div class="section-header">
+          <div class="section-header" style="margin-bottom:8px;">
             <div>
-              <h2 class="section-title">Tiến độ hôm nay</h2>
+              <h2 class="section-title">Today's Learning Goal</h2>
               <p class="section-sub" id="homeDateLabel"></p>
             </div>
-            <span class="badge badge-green" id="homeStreakBadge">0 ngày liên tiếp</span>
+            <div style="display:flex;flex-direction:column;align-items:flex-end;gap:4px;">
+              <span class="badge badge-green" id="homeStreakBadge">🔥 0 ngày liên tiếp</span>
+              <span class="small muted" id="homeStreakMeta" style="font-size:11.5px;">Kỷ lục: 0 ngày</span>
+            </div>
           </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="homeGoalBar" style="width:0%"></div>
+
+          <div class="goal-row">
+            <div class="goal-row-head">
+              <span><strong>New Words</strong> (Từ mới)</span>
+              <span id="homeNewGoalText" class="muted" style="font-weight:700;">0 / 5</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="homeNewGoalBar" style="width:0%"></div>
+            </div>
           </div>
-          <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:12.5px;" class="muted">
-            <span id="homeGoalText">0 / 10 lượt ôn hôm nay</span>
-            <span id="homeDueText">0 từ cần ôn</span>
+
+          <div class="goal-row">
+            <div class="goal-row-head">
+              <span><strong>Review Words</strong> (Ôn tập)</span>
+              <span id="homeReviewGoalText" class="muted" style="font-weight:700;">0 / 15</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-fill" id="homeReviewGoalBar" style="width:0%"></div>
+            </div>
           </div>
-          <div class="btn-row mt-12">
-            <button class="btn btn-primary" id="btnHomeStartReview">Ôn tập SRS ngay</button>
-            <button class="btn btn-soft" id="btnHomeGoPubMed">Đọc 4 bài PubMed</button>
+
+          <div id="homeGoalCelebrate" class="goal-celebrate hidden">
+            <span>🎉</span>
+            <span>Tuyệt vời! Bạn đã hoàn thành mục tiêu học tập hôm nay. Bạn vẫn có thể tiếp tục học thêm bất cứ lúc nào.</span>
           </div>
         </div>
 
+        <!-- 3 Core Learning Pillars -->
+        <div class="dash-pillars-grid">
+          <!-- 1. LEARN NEW WORDS -->
+          <div class="dash-pillar-card pillar-learn">
+            <div>
+              <div class="pillar-top">
+                <div>
+                  <div class="pillar-title">🌱 Learn New Words</div>
+                  <div class="small muted">Học từ mới chưa thuộc</div>
+                </div>
+                <span class="badge badge-green" id="dashLearnGoalBadge">Mục tiêu: 5/ngày</span>
+              </div>
+              <div class="pillar-metrics mt-8">
+                <div class="pillar-metric-pill">
+                  <div class="pm-val" id="dashNewAvail">0</div>
+                  <div class="pm-lbl">Chưa học</div>
+                </div>
+                <div class="pillar-metric-pill">
+                  <div class="pm-val green" id="dashNewDoneToday">0</div>
+                  <div class="pm-lbl">Đã học hôm nay</div>
+                </div>
+              </div>
+            </div>
+            <div class="pillar-controls">
+              <select id="dashLearnDeck" class="select" aria-label="Chọn Deck học từ mới"></select>
+              <button type="button" class="btn btn-primary btn-block" id="btnDashStartLearning">Start Learning</button>
+            </div>
+          </div>
+
+          <!-- 2. REVIEW (SMART SRS) -->
+          <div class="dash-pillar-card pillar-review">
+            <div>
+              <div class="pillar-top">
+                <div>
+                  <div class="pillar-title">🧠 Review (Smart SRS)</div>
+                  <div class="small muted">Ưu tiên quá hạn &amp; từ hay sai</div>
+                </div>
+              </div>
+              <div class="pillar-metrics mt-8">
+                <div class="pillar-metric-pill">
+                  <div class="pm-val" id="dashReviewDue">0</div>
+                  <div class="pm-lbl">Đến hạn</div>
+                </div>
+                <div class="pillar-metric-pill">
+                  <div class="pm-val red" id="dashReviewOverdue">0</div>
+                  <div class="pm-lbl">Quá hạn</div>
+                </div>
+                <div class="pillar-metric-pill">
+                  <div class="pm-val green" id="dashReviewDoneToday">0</div>
+                  <div class="pm-lbl">Đã ôn hôm nay</div>
+                </div>
+              </div>
+            </div>
+            <div class="pillar-controls">
+              <div class="review-mode-pills" role="group" aria-label="Chọn dạng ôn tập SRS">
+                <button type="button" class="review-mode-pill active" id="btnDashRevModeMixed" data-dash-rev-mode="mixed">🎲 Mixed SRS</button>
+                <button type="button" class="review-mode-pill" id="btnDashRevModeFlashcard" data-dash-rev-mode="flashcard">🃏 Flashcard SRS</button>
+              </div>
+              <button type="button" class="btn btn-primary btn-block" id="btnHomeStartReview">Start Review</button>
+            </div>
+          </div>
+
+          <!-- 3. TEST YOURSELF -->
+          <div class="dash-pillar-card pillar-test">
+            <div>
+              <div class="pillar-top">
+                <div>
+                  <div class="pillar-title">🎯 Test Yourself</div>
+                  <div class="small muted">Trộn ngẫu nhiên 5 dạng bài</div>
+                </div>
+              </div>
+              <div class="pillar-metrics mt-8">
+                <div class="pillar-metric-pill">
+                  <div class="pm-val accent" id="dashTestEligible">0</div>
+                  <div class="pm-lbl">Từ khả dụng</div>
+                </div>
+              </div>
+            </div>
+            <div class="pillar-controls">
+              <select id="dashTestDeck" class="select" aria-label="Chọn Deck kiểm tra"></select>
+              <select id="dashTestCount" class="select" style="flex:0 0 92px;min-width:88px;" aria-label="Số câu hỏi">
+                <option value="10">10 câu</option>
+                <option value="15">15 câu</option>
+                <option value="20" selected>20 câu</option>
+                <option value="30">30 câu</option>
+                <option value="0">Tất cả</option>
+              </select>
+              <button type="button" class="btn btn-soft btn-block" id="btnDashStartMixed">Start Random Mixed Practice</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Compact Vocabulary Overview -->
         <div class="stats-grid cols-4-md">
           <div class="stat-tile">
             <div class="stat-label">Tổng số từ</div>
@@ -1416,11 +1960,12 @@
           <div class="section-header">
             <div>
               <h3 class="section-title">Thao tác nhanh</h3>
-              <p class="section-sub">Quản lý từ vựng, nhập Excel &amp; sao lưu</p>
+              <p class="section-sub">Quản lý từ vựng, đọc PubMed, nhập Excel &amp; sao lưu</p>
             </div>
           </div>
           <div class="btn-row">
             <button class="btn btn-sm btn-soft" id="btnHomeAddVocab">+ Thêm từ mới</button>
+            <button class="btn btn-sm btn-soft" id="btnHomeGoPubMed">Đọc 4 bài PubMed</button>
             <button class="btn btn-sm btn-ghost" id="btnHomeImportExcel">Nhập Excel / CSV</button>
             <button class="btn btn-sm btn-ghost" id="btnHomeBackupJson">Sao lưu JSON</button>
           </div>
@@ -1446,7 +1991,13 @@
               <button class="btn btn-sm btn-primary" id="btnAddVocab">+ Thêm từ mới</button>
             </div>
             <div class="filter-bar">
-              <input type="search" class="input" id="vocabSearch" placeholder="Tìm từ tiếng Anh, nghĩa Việt, ghi chú..." />
+              <input type="search" class="input" id="vocabSearch" placeholder="Tìm theo từ tiếng Anh hoặc nghĩa tiếng Việt..." />
+              <select class="select" id="vocabSort" aria-label="Sắp xếp từ vựng" style="flex:0 0 auto;min-width:150px;">
+                <option value="az">Sắp xếp: A → Z</option>
+                <option value="za">Sắp xếp: Z → A</option>
+                <option value="newest">Mới thêm trước</option>
+                <option value="oldest">Cũ thêm trước</option>
+              </select>
             </div>
             <div class="filter-bar" style="margin-bottom:0;">
               <select class="select" id="vocabFilterDeck" aria-label="Lọc theo Deck"></select>
@@ -1537,39 +2088,9 @@
         </div>
       </section>
 
-      <!-- VIEW 3: PRACTICE & SRS -->
+      <!-- VIEW 3: PRACTICE & SRS (Decoupled Selection / Session / Result) -->
       <section class="view" id="view-practice">
-        <div class="glass-card compact">
-          <div class="grid-2">
-            <div class="field" style="margin-bottom:0;">
-              <label for="practiceDeckSelect">Chọn bộ thẻ (Deck)</label>
-              <select id="practiceDeckSelect" class="select"></select>
-            </div>
-            <div class="field" style="margin-bottom:0;">
-              <label for="practiceQueueSelect">Nhóm từ ôn tập</label>
-              <select id="practiceQueueSelect" class="select">
-                <option value="daily">Daily Review (Cần ôn + Từ mới)</option>
-                <option value="due">Due Words (Đến hạn ôn)</option>
-                <option value="new">New Words (Từ mới)</option>
-                <option value="learning">Learning Words (Đang học)</option>
-                <option value="mastered">Mastered Words (Đã thuộc)</option>
-                <option value="all">Tất cả từ trong Deck</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div id="practiceDeckBanner" class="practice-deck-banner hidden"></div>
-
-        <div class="segmented" id="practiceModeTabs">
-          <button class="seg-btn active" data-practice-mode="flashcard">Flashcard SRS</button>
-          <button class="seg-btn" data-practice-mode="matching">Matching</button>
-          <button class="seg-btn" data-practice-mode="wordmatch">Word Match</button>
-          <button class="seg-btn" data-practice-mode="fill">Fill Blank</button>
-          <button class="seg-btn" data-practice-mode="mcq">Trắc nghiệm</button>
-        </div>
-
-        <div id="practiceStage"></div>
+        <div id="practiceRoot"></div>
       </section>
 
       <!-- VIEW 4: PUBMED READER & LIBRARY -->
@@ -1665,11 +2186,14 @@
         </div>
 
         <div class="glass-card">
-          <h3 class="section-title">Hiệu suất Học tập &amp; Chuỗi ngày</h3>
+          <h3 class="section-title">Hiệu suất Học tập &amp; Chuỗi ngày (Learning Streak)</h3>
           <div class="stats-grid cols-3 mt-12">
             <div class="stat-tile"><div class="stat-label">Tổng lượt ôn</div><div class="stat-value" id="stTotalReviews">0</div></div>
             <div class="stat-tile"><div class="stat-label">Tỷ lệ đúng</div><div class="stat-value green" id="stCorrectRate">0%</div></div>
-            <div class="stat-tile"><div class="stat-label">Chuỗi ngày học</div><div class="stat-value accent" id="stStreak">0 ngày</div></div>
+            <div class="stat-tile"><div class="stat-label">Current Streak</div><div class="stat-value accent" id="stStreak">0 ngày</div></div>
+            <div class="stat-tile"><div class="stat-label">Longest Streak</div><div class="stat-value green" id="stLongestStreak">0 ngày</div></div>
+            <div class="stat-tile"><div class="stat-label">Total Learning Days</div><div class="stat-value" id="stTotalDays">0 ngày</div></div>
+            <div class="stat-tile"><div class="stat-label">Last Study Date</div><div class="stat-value" id="stLastStudyDate" style="font-size:15px;">Chưa có</div></div>
           </div>
           <div class="mt-12">
             <div class="small muted" style="margin-bottom:6px;">Hoạt động 7 ngày gần nhất (lượt ôn tập)</div>
@@ -1715,6 +2239,18 @@
         <span>Statistics</span>
       </button>
     </nav>
+  </div>
+
+  <!-- MODAL: VOCABULARY DETAIL SHEET -->
+  <div class="modal-backdrop" id="vocabDetailModal" role="dialog" aria-modal="true" aria-labelledby="vdWordTitle">
+    <div class="modal-sheet" style="max-width:600px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="vdWordTitle">Chi tiết từ vựng</h3>
+        <button class="icon-btn sm" data-close-modal="vocabDetailModal" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="vocabDetailBody"></div>
+      <div class="modal-footer" id="vocabDetailFooter" style="justify-content:space-between;flex-wrap:wrap;"></div>
+    </div>
   </div>
 
   <!-- MODAL: ADD / EDIT VOCABULARY -->
@@ -1892,15 +2428,49 @@
           <button type="button" class="btn btn-sm btn-soft" id="btnTestVoice">Nghe thử phát âm</button>
         </div>
 
-        <div class="grid-2">
-          <div class="field">
-            <label for="setDailyGoal">Mục tiêu lượt ôn mỗi ngày</label>
-            <input type="number" id="setDailyGoal" class="input" min="1" max="500" value="10" />
+        <div class="glass-card compact" style="margin-bottom:14px;">
+          <strong style="font-size:14px;">Daily Learning Goal (Mục tiêu mỗi ngày)</strong>
+          <p class="small muted" style="margin:3px 0 10px;">Chỉ là mục tiêu cá nhân giúp theo dõi tiến độ, không khóa tính năng hay giới hạn số từ học.</p>
+          <div class="grid-2">
+            <div class="field" style="margin-bottom:0;">
+              <label for="setDailyNewGoal">Daily New Words Goal</label>
+              <input type="number" id="setDailyNewGoal" class="input" min="1" max="200" value="5" />
+            </div>
+            <div class="field" style="margin-bottom:0;">
+              <label for="setDailyReviewGoal">Daily Review Goal</label>
+              <input type="number" id="setDailyReviewGoal" class="input" min="1" max="500" value="15" />
+            </div>
           </div>
-          <div class="field">
-            <label for="setDefaultDeck">Deck mặc định khi thêm từ</label>
-            <select id="setDefaultDeck" class="select"></select>
+        </div>
+
+        <div class="glass-card compact" style="margin-bottom:14px;">
+          <strong style="font-size:14px;">Sound Effects (Âm thanh phản hồi)</strong>
+          <div class="toggle-row">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">Âm thanh khi trả lời Đúng / Sai</div>
+              <div class="small muted">Nhẹ nhàng, tối ưu iPhone Safari, không ảnh hưởng phát âm từ vựng</div>
+            </div>
+            <label class="toggle-switch" aria-label="Bật hoặc tắt âm thanh phản hồi">
+              <input type="checkbox" id="setSoundEnabled" checked />
+              <span class="toggle-slider"></span>
+            </label>
           </div>
+          <div class="field" style="margin-top:6px;margin-bottom:10px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <label for="setSoundVolume" style="margin:0;">Âm lượng (Volume)</label>
+              <span id="setSoundVolumeVal" class="small muted" style="font-weight:700;">65%</span>
+            </div>
+            <input type="range" id="setSoundVolume" min="0" max="100" step="5" value="65" style="width:100%;accent-color:var(--accent);" />
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-soft" id="btnPreviewCorrectSound">🔊 Preview Correct Sound</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnPreviewIncorrectSound">🔉 Preview Incorrect Sound</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="setDefaultDeck">Deck mặc định khi thêm từ</label>
+          <select id="setDefaultDeck" class="select"></select>
         </div>
 
         <div class="glass-card compact mt-12">
@@ -2340,12 +2910,19 @@
       theme: 'system',
       accent: 'en-US',
       voiceName: '',
-      dailyGoal: 10,
+      dailyGoal: 15,
+      dailyNewWordsGoal: 5,
+      dailyReviewGoal: 15,
+      soundEffectsEnabled: true,
+      soundEffectsVolume: 65,
+      lastGoalCongratsDate: '',
+      mixedQuestionCount: 20,
       defaultDeckId: 'deck-thoracic-surgery',
       lastPubMedFetchDate: '',
       seenPmids: [],
       appearance: { ...DEFAULT_APPEARANCE },
       aiProxyUrl: '',
+      vocabSort: 'az',
       migratedDecksV2: false,
       migratedFoldersV2: false
     };
@@ -2579,23 +3156,13 @@
       currentArticle: null,
       importDraft: null,
       charts: { weekly: null, monthly: null },
+      dashReviewMode: 'mixed',
       practice: {
-        deckId: 'all',
-        queueType: 'daily',
-        flashcards: [],
-        fcIndex: 0,
-        fcFlipped: false,
-        matchPairs: [],
-        matchLeft: null,
-        matchRight: null,
-        matchMatchedIds: new Set(),
-        matchAttempts: 0,
-        matchCorrect: 0,
-        matchSize: 5,
-        wmTarget: 'ipa',
-        fillQueue: [],
-        fillIndex: 0,
-        fillScore: 0,
+        screen: 'selection',
+        selectedDeckIds: ['all'],
+        selectedMode: 'mixed',
+        mixedQuestionCount: 20,
+        isSrsSession: false,
         fillAnswered: false,
         mcqQueue: [],
         mcqIndex: 0,
@@ -2782,7 +3349,80 @@
     }
 
     /* =========================================================================
-       6. SM-2 SPACED REPETITION ALGORITHM
+       5B. LIGHTWEIGHT WEB AUDIO API FEEDBACK ENGINE (iOS SAFARI SAFE)
+       ========================================================================= */
+    const SoundFX = {
+      ctx: null,
+      _ensureContext() {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          if (!this.ctx) this.ctx = new AudioCtx();
+          if (this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+          return this.ctx;
+        } catch {
+          return null;
+        }
+      },
+      _getGain(overrideVol = null) {
+        const volPct = overrideVol !== null ? Number(overrideVol) : Number(state.settings.soundEffectsVolume ?? 65);
+        const clamped = Math.max(0, Math.min(100, Number.isFinite(volPct) ? volPct : 65));
+        return (clamped / 100) * 0.24; // Pleasant gentle ceiling
+      },
+      _playTone(ctx, freq, startOffset, duration, type, peakGain) {
+        if (!ctx || peakGain <= 0.0005) return;
+        const now = ctx.currentTime + startOffset;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(peakGain, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      },
+      playCorrect(forcePreview = false, overrideVol = null) {
+        if (!forcePreview && state.settings.soundEffectsEnabled === false) return;
+        try {
+          const ctx = this._ensureContext();
+          const g = this._getGain(overrideVol);
+          if (!ctx || g <= 0.0005) return;
+          // Short cheerful rising chime (C5 -> E5)
+          this._playTone(ctx, 523.25, 0, 0.13, 'sine', g);
+          this._playTone(ctx, 659.25, 0.085, 0.18, 'triangle', g * 0.85);
+        } catch {}
+      },
+      playIncorrect(forcePreview = false, overrideVol = null) {
+        if (!forcePreview && state.settings.soundEffectsEnabled === false) return;
+        try {
+          const ctx = this._ensureContext();
+          const g = this._getGain(overrideVol);
+          if (!ctx || g <= 0.0005) return;
+          // Gentle, non-harsh muted descending notice (E4 -> C4)
+          this._playTone(ctx, 329.63, 0, 0.13, 'sine', g * 0.72);
+          this._playTone(ctx, 261.63, 0.095, 0.17, 'sine', g * 0.62);
+        } catch {}
+      },
+      playGoalComplete() {
+        if (state.settings.soundEffectsEnabled === false) return;
+        try {
+          const ctx = this._ensureContext();
+          const g = this._getGain();
+          if (!ctx || g <= 0.0005) return;
+          this._playTone(ctx, 523.25, 0, 0.12, 'sine', g * 0.85);
+          this._playTone(ctx, 659.25, 0.09, 0.13, 'sine', g * 0.85);
+          this._playTone(ctx, 783.99, 0.18, 0.24, 'triangle', g * 0.9);
+        } catch {}
+      }
+    };
+
+    /* =========================================================================
+       6. SM-2 & SMART SPACED REPETITION ALGORITHM
        ========================================================================= */
     function computeSM2(srs, quality) {
       // quality: 1 (Again), 3 (Hard), 4 (Good), 5 (Easy)
@@ -2841,8 +3481,98 @@
     }
 
     function isWordDue(word) {
-      if (!word.srs || !word.srs.dueDate) return false;
+      if (!word || word.status === 'new' || !word.srs || !word.srs.dueDate) return false;
       return new Date(word.srs.dueDate).getTime() <= Date.now();
+    }
+
+    function isWordOverdue(word) {
+      if (!word || word.status === 'new' || !word.srs || !word.srs.dueDate) return false;
+      const due = new Date(word.srs.dueDate);
+      if (Number.isNaN(due.getTime())) return false;
+      const dueKey = todayKey(due);
+      return dueKey < todayKey();
+    }
+
+    function buildWordWeaknessMap(history = state.reviewHistory) {
+      const map = new Map();
+      const sorted = [...(history || [])].sort((a, b) => String(a.timestamp || '').localeCompare(String(b.timestamp || '')));
+      for (const r of sorted) {
+        if (!r || !r.vocabId) continue;
+        let entry = map.get(r.vocabId);
+        if (!entry) {
+          entry = { total: 0, wrong: 0, recent: [] };
+          map.set(r.vocabId, entry);
+        }
+        entry.total += 1;
+        const isCorrect = r.correct !== undefined ? Boolean(r.correct) : (Number(r.quality) >= 3);
+        if (!isCorrect) entry.wrong += 1;
+        entry.recent.push(isCorrect);
+        if (entry.recent.length > 5) entry.recent.shift();
+      }
+      return map;
+    }
+
+    function getSmartSrsPriority(word, weaknessMap) {
+      const stats = weaknessMap.get(word.id) || { total: 0, wrong: 0, recent: [] };
+      const recentWrong = stats.recent.filter(ok => !ok).length;
+      const accuracy = stats.total > 0 ? (stats.total - stats.wrong) / stats.total : 1;
+      const overdue = isWordOverdue(word);
+      const dueNow = isWordDue(word);
+      const isWeak = stats.wrong >= 2 || recentWrong >= 1 || (stats.total >= 2 && accuracy < 0.7);
+      const overdueDays = overdue && word.srs?.dueDate
+        ? Math.max(1, Math.floor((Date.now() - new Date(word.srs.dueDate).getTime()) / 86400000))
+        : 0;
+
+      // Tier 1: Overdue words (highest priority)
+      if (overdue) {
+        return { tier: 1, subScore: -(overdueDays * 10 + recentWrong * 6 + stats.wrong * 2) };
+      }
+      // Tier 2: Frequently missed / weak words (that are due or currently learning)
+      if (isWeak && (dueNow || word.status === 'learning')) {
+        return { tier: 2, subScore: -(recentWrong * 10 + stats.wrong * 4 + Math.round((1 - accuracy) * 20)) };
+      }
+      // Tier 3: Learning words currently due
+      if (word.status === 'learning' && dueNow) {
+        return { tier: 3, subScore: (word.srs?.repetitions || 0) };
+      }
+      // Tier 4: Newly added words
+      if (word.status === 'new') {
+        return { tier: 4, subScore: 0 };
+      }
+      // Tier 5: Mastered words due for maintenance review
+      if (word.status === 'mastered' && dueNow) {
+        return { tier: 5, subScore: (word.srs?.interval || 21) };
+      }
+      // Tier 6: Other non-due words (fallback for general practice)
+      return { tier: 6, subScore: (word.srs?.interval || 0) };
+    }
+
+    function sortSmartSrsQueue(words, history = state.reviewHistory) {
+      const weaknessMap = buildWordWeaknessMap(history);
+      return [...words].sort((a, b) => {
+        const pa = getSmartSrsPriority(a, weaknessMap);
+        const pb = getSmartSrsPriority(b, weaknessMap);
+        if (pa.tier !== pb.tier) return pa.tier - pb.tier;
+        if (pa.subScore !== pb.subScore) return pa.subScore - pb.subScore;
+        return (a.word || '').localeCompare(b.word || '', 'en', { sensitivity: 'base' });
+      });
+    }
+
+    function getSmartSrsReviewPool(words = state.vocabulary, history = state.reviewHistory) {
+      const weaknessMap = buildWordWeaknessMap(history);
+      const candidates = words.filter(w => {
+        if (isWordOverdue(w) || isWordDue(w)) return true;
+        if (w.status === 'new') return true;
+        const st = weaknessMap.get(w.id);
+        if (w.status === 'learning' && st && st.recent.filter(ok => !ok).length >= 2) return true;
+        return false;
+      });
+      const sorted = sortSmartSrsQueue(candidates, history);
+      // Prevent mastered maintenance words from crowding out weak/overdue/learning words
+      const urgent = sorted.filter(w => w.status !== 'mastered');
+      const dueMastered = sorted.filter(w => w.status === 'mastered');
+      const masteredCap = urgent.length >= 10 ? Math.min(dueMastered.length, 4) : dueMastered.length;
+      return [...urgent, ...dueMastered.slice(0, masteredCap)];
     }
 
     /* =========================================================================
@@ -2866,6 +3596,8 @@
       settingsRows.forEach(r => { settingsMap[r.key] = r.value; });
       const lsTheme = safeLS.get('medeng_theme');
       if (lsTheme) settingsMap.theme = lsTheme;
+      const lsSort = safeLS.get('medeng_vocab_sort');
+      if (lsSort) settingsMap.vocabSort = lsSort;
       if (!settingsMap.appearance) {
         try {
           const lsApp = safeLS.get('medeng_appearance');
@@ -2963,47 +3695,183 @@
       state.deckLinks = await DB.getAll('deckVocabulary');
     }
 
+    function parseLocalDateKey(key) {
+      const parts = String(key || '').split('-').map(Number);
+      if (parts.length !== 3 || parts.some(Number.isNaN)) return null;
+      return new Date(parts[0], parts[1] - 1, parts[2]);
+    }
+
+    function formatDateKeyVN(key) {
+      const d = parseLocalDateKey(key);
+      if (!d) return 'Chưa có';
+      return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+    }
+
+    function computeStreakStats(reviews = state.reviewHistory, sessions = state.studySessions, refDate = new Date()) {
+      const validDates = new Set();
+      // Count ONLY genuine completed learning/review activity (never app opens or empty sessions)
+      (reviews || []).forEach(r => {
+        if (r && r.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(r.dateKey)) validDates.add(r.dateKey);
+      });
+      (sessions || []).forEach(s => {
+        if (s && s.dateKey && /^\d{4}-\d{2}-\d{2}$/.test(s.dateKey) && Number(s.total || 0) > 0) {
+          validDates.add(s.dateKey);
+        }
+      });
+
+      const sortedDates = [...validDates].sort();
+      const totalLearningDays = sortedDates.length;
+      const lastStudyDate = totalLearningDays > 0 ? sortedDates[sortedDates.length - 1] : '';
+
+      if (totalLearningDays === 0) {
+        return { currentStreak: 0, longestStreak: 0, totalLearningDays: 0, lastStudyDate: '' };
+      }
+
+      // Current streak (local calendar days)
+      let currentStreak = 0;
+      const cursor = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate());
+      const todayStr = todayKey(cursor);
+      if (!validDates.has(todayStr)) {
+        cursor.setDate(cursor.getDate() - 1);
+      }
+      while (validDates.has(todayKey(cursor))) {
+        currentStreak += 1;
+        cursor.setDate(cursor.getDate() - 1);
+      }
+
+      // Longest streak across all local dates
+      let longestStreak = 1;
+      let run = 1;
+      for (let i = 1; i < sortedDates.length; i++) {
+        const prev = parseLocalDateKey(sortedDates[i - 1]);
+        const curr = parseLocalDateKey(sortedDates[i]);
+        if (prev && curr) {
+          prev.setDate(prev.getDate() + 1);
+          if (todayKey(prev) === sortedDates[i]) {
+            run += 1;
+            if (run > longestStreak) longestStreak = run;
+          } else {
+            run = 1;
+          }
+        }
+      }
+
+      return { currentStreak, longestStreak, totalLearningDays, lastStudyDate };
+    }
+
     function computeStreak() {
-      const dates = new Set();
-      state.reviewHistory.forEach(r => { if (r.dateKey) dates.add(r.dateKey); });
-      state.studySessions.forEach(s => { if (s.dateKey) dates.add(s.dateKey); });
-      if (dates.size === 0) return 0;
-      let streak = 0;
-      const cursor = new Date();
-      if (!dates.has(todayKey(cursor))) {
-        cursor.setDate(cursor.getDate() - 1);
+      return computeStreakStats().currentStreak;
+    }
+
+    function getTodayGoalProgress(reviews = state.reviewHistory, settings = state.settings, refDate = new Date()) {
+      const today = todayKey(refDate);
+      const newGoal = Math.max(1, Number(settings.dailyNewWordsGoal) || 5);
+      const reviewGoal = Math.max(1, Number(settings.dailyReviewGoal || settings.dailyGoal) || 15);
+
+      const firstSeenDateByVocab = new Map();
+      (reviews || []).forEach(r => {
+        if (!r || !r.vocabId || !r.dateKey) return;
+        const prev = firstSeenDateByVocab.get(r.vocabId);
+        if (!prev || r.dateKey < prev) firstSeenDateByVocab.set(r.vocabId, r.dateKey);
+      });
+
+      const todayNewVocabIds = new Set();
+      let reviewDone = 0;
+      (reviews || []).forEach(r => {
+        if (!r || r.dateKey !== today) return;
+        reviewDone += 1;
+        if (r.wasNew || firstSeenDateByVocab.get(r.vocabId) === today) {
+          todayNewVocabIds.add(r.vocabId);
+        }
+      });
+
+      const newDone = todayNewVocabIds.size;
+      const newPct = Math.min(100, Math.round((newDone / newGoal) * 100));
+      const reviewPct = Math.min(100, Math.round((reviewDone / reviewGoal) * 100));
+      const allDone = newDone >= newGoal && reviewDone >= reviewGoal;
+
+      return { newDone, newGoal, newPct, reviewDone, reviewGoal, reviewPct, allDone };
+    }
+
+    async function checkAndCelebrateDailyGoal() {
+      const today = todayKey();
+      const prog = getTodayGoalProgress();
+      if (prog.allDone && state.settings.lastGoalCongratsDate !== today) {
+        await saveSetting('lastGoalCongratsDate', today);
+        SoundFX.playGoalComplete();
+        toast('🎉 Chúc mừng! Bạn đã hoàn thành Daily Learning Goal hôm nay!', 'success', 4500);
       }
-      while (dates.has(todayKey(cursor))) {
-        streak += 1;
-        cursor.setDate(cursor.getDate() - 1);
-      }
-      return streak;
     }
 
     /* =========================================================================
        8. RENDERING: HOME
        ========================================================================= */
     function renderHome() {
-      const today = todayKey();
       const total = state.vocabulary.length;
       const mastered = state.vocabulary.filter(v => v.status === 'mastered').length;
       const learning = state.vocabulary.filter(v => v.status === 'learning').length;
-      const due = state.vocabulary.filter(v => isWordDue(v) || v.status === 'new').length;
-      const todayReviews = state.reviewHistory.filter(r => r.dateKey === today).length;
-      const goal = Math.max(1, Number(state.settings.dailyGoal) || 10);
-      const pct = Math.min(100, Math.round((todayReviews / goal) * 100));
-      const streak = computeStreak();
+      const newWordsAll = state.vocabulary.filter(v => v.status === 'new');
+      const overdueCount = state.vocabulary.filter(v => isWordOverdue(v)).length;
+      const dueTodayOnly = state.vocabulary.filter(v => isWordDue(v)).length;
+      const smartReviewPool = getSmartSrsReviewPool();
+      const streakStats = computeStreakStats();
+      const goalProg = getTodayGoalProgress();
 
       document.getElementById('homeDateLabel').textContent = new Date().toLocaleDateString('vi-VN', {
         weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
       });
-      document.getElementById('homeStreakBadge').textContent = `${streak} ngày liên tiếp`;
-      document.getElementById('homeGoalBar').style.width = `${pct}%`;
-      document.getElementById('homeGoalText').textContent = `${todayReviews} / ${goal} lượt ôn hôm nay (${pct}%)`;
-      document.getElementById('homeDueText').textContent = `${due} từ sẵn sàng ôn`;
+      document.getElementById('homeStreakBadge').textContent = `🔥 ${streakStats.currentStreak} ngày liên tiếp`;
+      document.getElementById('homeStreakMeta').textContent = `Kỷ lục: ${streakStats.longestStreak} ngày • Tổng: ${streakStats.totalLearningDays} ngày`;
 
+      // Daily Goal Progress Bars
+      document.getElementById('homeNewGoalBar').style.width = `${goalProg.newPct}%`;
+      document.getElementById('homeNewGoalText').textContent = `${goalProg.newDone} / ${goalProg.newGoal} (${goalProg.newPct}%)`;
+      document.getElementById('homeReviewGoalBar').style.width = `${goalProg.reviewPct}%`;
+      document.getElementById('homeReviewGoalText').textContent = `${goalProg.reviewDone} / ${goalProg.reviewGoal} (${goalProg.reviewPct}%)`;
+      document.getElementById('homeGoalCelebrate')?.classList.toggle('hidden', !goalProg.allDone);
+
+      // Pillar 1: Learn New Words
+      const learnDeckId = document.getElementById('dashLearnDeck')?.value || 'all';
+      const learnDeckSet = learnDeckId !== 'all' ? getVocabIdsForDeck(learnDeckId) : null;
+      const newAvail = newWordsAll.filter(v => !learnDeckSet || learnDeckSet.has(v.id)).length;
+      document.getElementById('dashLearnGoalBadge').textContent = `Mục tiêu: ${goalProg.newGoal}/ngày`;
+      document.getElementById('dashNewAvail').textContent = newAvail;
+      document.getElementById('dashNewDoneToday').textContent = `${goalProg.newDone}/${goalProg.newGoal}`;
+      const btnLearn = document.getElementById('btnDashStartLearning');
+      if (btnLearn) {
+        btnLearn.textContent = newAvail > 0 ? `Start Learning (${Math.min(newAvail, Math.max(1, goalProg.newGoal - goalProg.newDone) || goalProg.newGoal)} từ)` : 'Chưa có từ mới';
+        btnLearn.disabled = newAvail === 0;
+        btnLearn.style.opacity = newAvail === 0 ? '0.6' : '1';
+      }
+
+      // Pillar 2: Review (Smart SRS)
+      document.getElementById('dashReviewDue').textContent = dueTodayOnly;
+      document.getElementById('dashReviewOverdue').textContent = overdueCount;
+      document.getElementById('dashReviewDoneToday').textContent = `${goalProg.reviewDone}/${goalProg.reviewGoal}`;
+      document.getElementById('btnDashRevModeMixed')?.classList.toggle('active', state.dashReviewMode === 'mixed');
+      document.getElementById('btnDashRevModeFlashcard')?.classList.toggle('active', state.dashReviewMode === 'flashcard');
+      const btnRev = document.getElementById('btnHomeStartReview');
+      if (btnRev) {
+        btnRev.textContent = smartReviewPool.length > 0 ? `Start Review (${smartReviewPool.length} từ)` : 'Chưa có từ cần ôn';
+        btnRev.disabled = smartReviewPool.length === 0;
+        btnRev.style.opacity = smartReviewPool.length === 0 ? '0.6' : '1';
+      }
+
+      // Pillar 3: Test Yourself
+      const testDeckId = document.getElementById('dashTestDeck')?.value || 'all';
+      const testDeckSet = testDeckId !== 'all' ? getVocabIdsForDeck(testDeckId) : null;
+      const testAvail = state.vocabulary.filter(v => !testDeckSet || testDeckSet.has(v.id)).length;
+      document.getElementById('dashTestEligible').textContent = testAvail;
+      const btnTest = document.getElementById('btnDashStartMixed');
+      if (btnTest) {
+        btnTest.disabled = testAvail === 0;
+        btnTest.style.opacity = testAvail === 0 ? '0.6' : '1';
+      }
+
+      // Compact Summary Tiles (unique word count, never double-counted)
+      const dueOrNewCount = state.vocabulary.filter(v => isWordDue(v) || v.status === 'new').length;
       document.getElementById('homeTotalWords').textContent = total;
-      document.getElementById('homeDueCount').textContent = due;
+      document.getElementById('homeDueCount').textContent = dueOrNewCount;
       document.getElementById('homeLearningCount').textContent = learning;
       document.getElementById('homeMasteredCount').textContent = mastered;
 
@@ -3038,38 +3906,82 @@
        ========================================================================= */
     function populateDeckSelects() {
       const filterSel = document.getElementById('vocabFilterDeck');
-      const practiceSel = document.getElementById('practiceDeckSelect');
       const importSel = document.getElementById('importDefaultDeck');
       const settingsSel = document.getElementById('setDefaultDeck');
+      const dashLearnSel = document.getElementById('dashLearnDeck');
+      const dashTestSel = document.getElementById('dashTestDeck');
 
       const curFilter = filterSel.value || 'all';
-      const curPractice = practiceSel.value || 'all';
+      const curLearn = dashLearnSel?.value || 'all';
+      const curTest = dashTestSel?.value || 'all';
 
       filterSel.innerHTML = '<option value="all">Tất cả Deck</option>';
-      practiceSel.innerHTML = '<option value="all">Tất cả Deck</option>';
+      if (dashLearnSel) dashLearnSel.innerHTML = '<option value="all">Tất cả Deck</option>';
+      if (dashTestSel) dashTestSel.innerHTML = '<option value="all">Tất cả Vocabulary</option>';
       importSel.innerHTML = '';
       settingsSel.innerHTML = '';
 
       state.decks.forEach(d => {
         const count = getVocabIdsForDeck(d.id).size;
-        [filterSel, practiceSel].forEach(sel => {
-          const o = document.createElement('option');
-          o.value = d.id;
-          o.textContent = `${d.name} (${count})`;
-          sel.appendChild(o);
-        });
+        const o = document.createElement('option');
+        o.value = d.id;
+        o.textContent = `${d.name} (${count})`;
+        filterSel.appendChild(o);
+
+        if (dashLearnSel) {
+          const ol = document.createElement('option');
+          ol.value = d.id;
+          ol.textContent = `${d.name} (${count})`;
+          dashLearnSel.appendChild(ol);
+        }
+        if (dashTestSel) {
+          const ot = document.createElement('option');
+          ot.value = d.id;
+          ot.textContent = `${d.name} (${count})`;
+          dashTestSel.appendChild(ot);
+        }
+
         [importSel, settingsSel].forEach(sel => {
-          const o = document.createElement('option');
-          o.value = d.id;
-          o.textContent = d.name;
-          sel.appendChild(o);
+          const o2 = document.createElement('option');
+          o2.value = d.id;
+          o2.textContent = d.name;
+          sel.appendChild(o2);
         });
       });
 
       filterSel.value = [...filterSel.options].some(o => o.value === curFilter) ? curFilter : 'all';
-      practiceSel.value = [...practiceSel.options].some(o => o.value === curPractice) ? curPractice : 'all';
+      if (dashLearnSel) dashLearnSel.value = [...dashLearnSel.options].some(o => o.value === curLearn) ? curLearn : 'all';
+      if (dashTestSel) dashTestSel.value = [...dashTestSel.options].some(o => o.value === curTest) ? curTest : 'all';
       importSel.value = state.settings.defaultDeckId || (state.decks[0]?.id || '');
       settingsSel.value = state.settings.defaultDeckId || (state.decks[0]?.id || '');
+
+      const sortSel = document.getElementById('vocabSort');
+      if (sortSel) sortSel.value = state.settings.vocabSort || 'az';
+    }
+
+    function sortVocabularyList(list, sortMode) {
+      const arr = [...list];
+      if (sortMode === 'za') {
+        arr.sort((a, b) => (b.word || '').trim().localeCompare((a.word || '').trim(), 'en', { sensitivity: 'base', numeric: true }));
+      } else if (sortMode === 'newest') {
+        arr.sort((a, b) => new Date(b.dateAdded || 0) - new Date(a.dateAdded || 0));
+      } else if (sortMode === 'oldest') {
+        arr.sort((a, b) => new Date(a.dateAdded || 0) - new Date(b.dateAdded || 0));
+      } else {
+        // Default: A -> Z by English Word (case-insensitive, multi-word safe)
+        arr.sort((a, b) => (a.word || '').trim().localeCompare((b.word || '').trim(), 'en', { sensitivity: 'base', numeric: true }));
+      }
+      return arr;
+    }
+
+    function filterVocabularyBySearch(list, query) {
+      const q = String(query || '').trim().toLowerCase();
+      if (!q) return list;
+      return list.filter(v => {
+        const en = (v.word || '').toLowerCase();
+        const vi = (v.viMeaning || '').toLowerCase();
+        return en.includes(q) || vi.includes(q);
+      });
     }
 
     function renderVocabularyList() {
@@ -3077,21 +3989,19 @@
       const deckId = document.getElementById('vocabFilterDeck').value;
       const status = document.getElementById('vocabFilterStatus').value;
       const spec = document.getElementById('vocabFilterSpecialty').value;
+      const sortMode = document.getElementById('vocabSort')?.value || state.settings.vocabSort || 'az';
 
       const deckVocabSet = deckId !== 'all' ? getVocabIdsForDeck(deckId) : null;
-      const deckMap = Object.fromEntries(state.decks.map(d => [d.id, d.name]));
 
-      const filtered = state.vocabulary.filter(v => {
+      let filtered = state.vocabulary.filter(v => {
         if (deckVocabSet && !deckVocabSet.has(v.id)) return false;
         if (status === 'due' && !(isWordDue(v) || v.status === 'new')) return false;
         if (status !== 'all' && status !== 'due' && v.status !== status) return false;
         if (spec !== 'all' && v.specialty !== spec) return false;
-        if (q) {
-          const hay = `${v.word} ${v.ipa} ${v.viMeaning} ${v.enDefinition} ${v.viDefinition} ${v.synonyms} ${v.notes}`.toLowerCase();
-          if (!hay.includes(q)) return false;
-        }
         return true;
       });
+      filtered = filterVocabularyBySearch(filtered, q);
+      filtered = sortVocabularyList(filtered, sortMode);
 
       document.getElementById('vocabCountLabel').textContent = `${filtered.length} / ${state.vocabulary.length} từ vựng`;
       const hintEl = document.getElementById('vocabActiveDeckHint');
@@ -3117,66 +4027,147 @@
         return;
       }
 
-      container.innerHTML = filtered.map(v => {
-        const dIds = getDeckIdsForVocab(v.id);
-        const statusBadge = v.status === 'mastered'
-          ? '<span class="badge badge-green">Mastered</span>'
-          : v.status === 'learning'
-            ? '<span class="badge badge-yellow">Learning</span>'
-            : '<span class="badge badge-blue">New</span>';
-        const dueBadge = isWordDue(v) ? '<span class="badge badge-red">Cần ôn</span>' : '';
-        const sourceTag = v.source && v.source.pmid
-          ? `<span class="badge badge-neutral">PMID: ${escapeHtml(v.source.pmid)}</span>`
-          : '';
-        return `
-          <article class="vocab-item">
-            <div class="vocab-top">
-              <div>
-                <div class="vocab-word">${escapeHtml(v.word)}</div>
-                ${v.ipa ? `<div class="vocab-ipa">${escapeHtml(v.ipa)}</div>` : ''}
-              </div>
-              <div style="display:flex;gap:6px;flex-shrink:0;">
-                <button class="icon-btn sm" data-speak="${escapeHtml(v.word)}" title="Phát âm từ" aria-label="Phát âm từ">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                </button>
-                <button class="icon-btn sm" data-edit-vocab="${escapeHtml(v.id)}" title="Chỉnh sửa" aria-label="Chỉnh sửa">✎</button>
-                <button class="icon-btn sm" data-del-vocab="${escapeHtml(v.id)}" title="Xóa" aria-label="Xóa" style="color:var(--status-red);">✕</button>
-              </div>
-            </div>
-            <div class="vocab-meaning">${escapeHtml(v.viMeaning)}</div>
-            ${v.enDefinition ? `<div class="vocab-def"><strong>EN:</strong> ${escapeHtml(v.enDefinition)}</div>` : ''}
-            ${v.viDefinition ? `<div class="vocab-def"><strong>VN:</strong> ${escapeHtml(v.viDefinition)}</div>` : ''}
-            ${v.enExample ? `
-              <div class="vocab-example">
-                <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start;">
-                  <span><em>"${escapeHtml(v.enExample)}"</em></span>
-                  <button class="icon-btn sm" data-speak="${escapeHtml(v.enExample)}" title="Phát âm câu ví dụ" style="flex-shrink:0;">🔊</button>
-                </div>
-                ${v.viExample ? `<div class="small muted mt-8">${escapeHtml(v.viExample)}</div>` : ''}
-              </div>
-            ` : ''}
-            ${v.synonyms ? `<div class="small muted mt-8"><strong>Synonyms:</strong> ${escapeHtml(v.synonyms)}</div>` : ''}
-            ${v.notes ? `<div class="small muted mt-8"><strong>Ghi chú:</strong> ${escapeHtml(v.notes)}</div>` : ''}
-            <div class="vocab-meta">
+      // Minimalist list: ONLY English Word, IPA Pronunciation, Vietnamese Meaning + Audio button
+      container.innerHTML = filtered.map(v => `
+        <article class="vocab-item-minimal" data-open-vocab-detail="${escapeHtml(v.id)}" role="button" tabindex="0">
+          <div class="vocab-min-body">
+            <div class="vocab-word">${escapeHtml(v.word)}</div>
+            ${v.ipa ? `<div class="vocab-ipa">${escapeHtml(v.ipa)}</div>` : ''}
+            <div class="vocab-meaning" style="margin-top:4px;font-weight:500;">${escapeHtml(v.viMeaning)}</div>
+          </div>
+          <button type="button" class="icon-btn sm" data-speak="${escapeHtml(v.word)}" title="Phát âm" aria-label="Phát âm ${escapeHtml(v.word)}" style="flex-shrink:0;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          </button>
+        </article>
+      `).join('');
+
+      container.querySelectorAll('[data-speak]').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          speakText(btn.dataset.speak);
+        });
+      });
+      container.querySelectorAll('[data-open-vocab-detail]').forEach(card => {
+        card.addEventListener('click', () => openVocabDetailModal(card.dataset.openVocabDetail));
+        card.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openVocabDetailModal(card.dataset.openVocabDetail); }
+        });
+      });
+    }
+
+    function openVocabDetailModal(vocabId) {
+      const v = state.vocabulary.find(x => x.id === vocabId);
+      if (!v) return;
+      const dIds = getDeckIdsForVocab(v.id);
+      const deckObjs = dIds.map(id => state.decks.find(d => d.id === id)).filter(Boolean);
+      const statusBadge = v.status === 'mastered'
+        ? '<span class="badge badge-green">Mastered</span>'
+        : v.status === 'learning'
+          ? '<span class="badge badge-yellow">Learning</span>'
+          : '<span class="badge badge-blue">New</span>';
+      const dueBadge = isWordDue(v) ? '<span class="badge badge-red">Cần ôn hôm nay</span>' : '';
+      const dateStr = v.dateAdded ? new Date(v.dateAdded).toLocaleDateString('vi-VN') : '';
+      const nextDueStr = v.srs?.dueDate ? new Date(v.srs.dueDate).toLocaleDateString('vi-VN') : '';
+
+      document.getElementById('vdWordTitle').textContent = v.word;
+      const body = document.getElementById('vocabDetailBody');
+      body.innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px;">
+          <div>
+            <div style="font-size:23px;font-weight:800;letter-spacing:-0.02em;">${escapeHtml(v.word)}</div>
+            ${v.ipa ? `<div class="vocab-ipa" style="font-size:14.5px;margin-top:2px;">${escapeHtml(v.ipa)}</div>` : ''}
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;">
               ${statusBadge}
               ${dueBadge}
               ${v.specialty ? `<span class="badge badge-neutral">${escapeHtml(v.specialty)}</span>` : ''}
-              ${dIds.map(id => deckMap[id] ? `<span class="badge badge-green">${escapeHtml(deckMap[id])}</span>` : '').join('')}
-              ${sourceTag}
             </div>
-          </article>
-        `;
-      }).join('');
+          </div>
+          <button type="button" class="btn btn-sm btn-soft" id="btnVdSpeak">🔊 Phát âm</button>
+        </div>
 
-      container.querySelectorAll('[data-speak]').forEach(btn => {
-        btn.addEventListener('click', () => speakText(btn.dataset.speak));
+        <div class="detail-block" style="background:var(--primary-soft);">
+          <div class="detail-label">Nghĩa tiếng Việt</div>
+          <div style="font-size:17px;font-weight:700;color:var(--accent);">${escapeHtml(v.viMeaning)}</div>
+        </div>
+
+        ${(v.enDefinition || v.viDefinition) ? `
+          <div class="detail-block">
+            <div class="detail-label">Định nghĩa (Definition)</div>
+            ${v.enDefinition ? `<div style="font-size:14px;margin-bottom:${v.viDefinition ? '6px' : '0'};"><strong>EN:</strong> ${escapeHtml(v.enDefinition)}</div>` : ''}
+            ${v.viDefinition ? `<div style="font-size:14px;color:var(--text-muted);"><strong>VN:</strong> ${escapeHtml(v.viDefinition)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${(v.enExample || v.viExample) ? `
+          <div class="detail-block">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+              <div class="detail-label" style="margin:0;">Câu ví dụ (Example)</div>
+              ${v.enExample ? '<button type="button" class="icon-btn xs" id="btnVdSpeakEx" title="Nghe câu ví dụ">🔊</button>' : ''}
+            </div>
+            ${v.enExample ? `<div style="font-size:14.5px;font-style:italic;">"${escapeHtml(v.enExample)}"</div>` : ''}
+            ${v.viExample ? `<div class="small muted mt-8">${escapeHtml(v.viExample)}</div>` : ''}
+          </div>
+        ` : ''}
+
+        ${v.synonyms ? `
+          <div class="detail-block">
+            <div class="detail-label">Từ đồng nghĩa (Synonyms)</div>
+            <div style="font-size:14px;">${escapeHtml(v.synonyms)}</div>
+          </div>
+        ` : ''}
+
+        ${deckObjs.length ? `
+          <div class="detail-block">
+            <div class="detail-label">Bộ thẻ (Decks)</div>
+            <div class="chip-group mt-8">
+              ${deckObjs.map(dk => {
+                const st = getDeckThemeStyle(dk);
+                return `<span class="badge" style="background:${st.iconBg};color:${st.titleColor};">${escapeHtml(dk.icon || '📘')} ${escapeHtml(dk.name)}</span>`;
+              }).join('')}
+            </div>
+          </div>
+        ` : ''}
+
+        ${v.notes ? `
+          <div class="detail-block">
+            <div class="detail-label">Ghi chú (Notes)</div>
+            <div style="font-size:14px;white-space:pre-line;">${escapeHtml(v.notes)}</div>
+          </div>
+        ` : ''}
+
+        <div class="detail-block" style="margin-bottom:0;">
+          <div class="detail-label">Thông tin học tập &amp; Nguồn</div>
+          <div class="small muted">
+            ${dateStr ? `<div>Ngày thêm: <strong>${dateStr}</strong></div>` : ''}
+            ${nextDueStr ? `<div>Ôn lại tiếp theo (SRS): <strong>${nextDueStr}</strong> • Rep: ${v.srs?.repetitions || 0} • EF: ${v.srs?.easeFactor || 2.5}</div>` : ''}
+            ${v.source?.pmid ? `<div>Nguồn PubMed: <strong>${escapeHtml(v.source.title || '')}</strong> (PMID: ${escapeHtml(v.source.pmid)})</div>` : ''}
+            ${v.source?.fileName ? `<div>Nguồn Excel/CSV: <strong>${escapeHtml(v.source.fileName)}</strong></div>` : ''}
+          </div>
+        </div>
+      `;
+
+      const footer = document.getElementById('vocabDetailFooter');
+      footer.innerHTML = `
+        <button type="button" class="btn btn-sm btn-danger" id="btnVdDelete">Xóa</button>
+        <div class="btn-row">
+          <button type="button" class="btn btn-sm btn-soft" id="btnVdEdit">✎ Chỉnh sửa / Deck</button>
+          <button type="button" class="btn btn-sm btn-primary" data-close-modal="vocabDetailModal">Đóng</button>
+        </div>
+      `;
+
+      document.getElementById('btnVdSpeak')?.addEventListener('click', () => speakText(v.word));
+      document.getElementById('btnVdSpeakEx')?.addEventListener('click', () => speakText(v.enExample));
+      document.getElementById('btnVdEdit')?.addEventListener('click', () => {
+        closeModal('vocabDetailModal');
+        openVocabModal(v.id);
       });
-      container.querySelectorAll('[data-edit-vocab]').forEach(btn => {
-        btn.addEventListener('click', () => openVocabModal(btn.dataset.editVocab));
+      document.getElementById('btnVdDelete')?.addEventListener('click', async () => {
+        closeModal('vocabDetailModal');
+        await deleteVocab(v.id);
       });
-      container.querySelectorAll('[data-del-vocab]').forEach(btn => {
-        btn.addEventListener('click', () => deleteVocab(btn.dataset.delVocab));
-      });
+      footer.querySelector('[data-close-modal="vocabDetailModal"]')?.addEventListener('click', () => closeModal('vocabDetailModal'));
+
+      openModal('vocabDetailModal');
     }
 
     function getDeckThemeStyle(deck) {
@@ -3244,10 +4235,10 @@
       });
       container.querySelectorAll('[data-study-deck]').forEach(btn => {
         btn.addEventListener('click', () => {
-          document.getElementById('practiceDeckSelect').value = btn.dataset.studyDeck;
-          state.practice.deckId = btn.dataset.studyDeck;
+          state.practice.selectedDeckIds = [btn.dataset.studyDeck];
+          state.practice.screen = 'selection';
           switchNav('practice');
-          startPracticeMode(state.practiceMode);
+          startPracticeSession();
         });
       });
       container.querySelectorAll('[data-rename-deck]').forEach(btn => {
@@ -3904,23 +4895,63 @@
     }
 
     /* =========================================================================
-       12. PRACTICE & SRS ENGINE (5 MODES)
+       12. PRACTICE & SMART SRS ENGINE (RANDOM MIXED PRACTICE + AUDIO + 3 SCREENS)
        ========================================================================= */
-    function getPracticePool() {
-      const deckId = document.getElementById('practiceDeckSelect').value;
-      const qType = document.getElementById('practiceQueueSelect').value;
-      const deckSet = deckId !== 'all' ? getVocabIdsForDeck(deckId) : null;
+    const PRACTICE_MODES = [
+      { id: 'mixed', icon: '🎲', title: 'Random Mixed Practice', desc: 'Phối hợp ngẫu nhiên 5 dạng bài trong 1 buổi học' },
+      { id: 'srs', icon: '🧠', title: 'SRS Review', desc: 'Ôn thông minh ưu tiên từ quá hạn & từ hay sai' },
+      { id: 'flashcard', icon: '🃏', title: 'Flashcard', desc: 'Lật thẻ 3D ôn nghĩa & phát âm' },
+      { id: 'mcq', icon: '☑️', title: 'Multiple Choice', desc: 'Trắc nghiệm 4 lựa chọn nghĩa' },
+      { id: 'fill', icon: '✍️', title: 'Fill in the Blank', desc: 'Điền từ còn thiếu vào câu ví dụ' }
+    ];
 
-      return state.vocabulary.filter(v => {
-        if (deckSet && !deckSet.has(v.id)) return false;
-        if (qType === 'daily') return isWordDue(v) || v.status === 'new';
-        if (qType === 'due') return isWordDue(v);
-        if (qType === 'new') return v.status === 'new';
-        if (qType === 'learning') return v.status === 'learning';
-        if (qType === 'mastered') return v.status === 'mastered';
-        return true;
-      });
-    }
+    const MIXED_TYPE_META = {
+      flashcard: { label: 'Flashcard', icon: '🃏' },
+      mcq: { label: 'Multiple Choice', icon: '☑️' },
+      fill: { label: 'Fill in the Blank', icon: '✍️' },
+      en_vi: { label: 'English → Vietnamese', icon: '🇬🇧→🇻🇳' },
+      vi_en: { label: 'Vietnamese → English', icon: '🇻🇳→🇬🇧' }
+    };
+
+    // Clean 3-state practice model (preserved across tab switches)
+    state.practice = {
+      screen: 'selection', // 'selection' | 'session' | 'result'
+      selectedDeckIds: ['all'],
+      selectedMode: 'mixed',
+      mixedQuestionCount: 20,
+      updateSrsInMixed: false,
+      isSrsSession: false,
+      sessionLabel: '',
+      // Session State
+      sessionPool: [],
+      startedAt: 0,
+      correctCount: 0,
+      incorrectCount: 0,
+      srsUpdatedCount: 0,
+      incorrectWords: [],
+      answeredItemKeys: new Set(),
+      typeStats: {}, // { type: { total, correct } }
+      // Flashcard / SRS state
+      fcIndex: 0,
+      fcFlipped: false,
+      fcAnimating: false,
+      // Mixed Practice state
+      mixedQueue: [],
+      mixedIndex: 0,
+      mixedAnswered: false,
+      mixedFlipped: false,
+      mixedHintShown: false,
+      // Fill state
+      fillQueue: [],
+      fillIndex: 0,
+      fillAnswered: false,
+      // MCQ state
+      mcqQueue: [],
+      mcqIndex: 0,
+      mcqAnswered: false,
+      // Result State
+      lastResult: null
+    };
 
     function shuffle(arr) {
       const a = [...arr];
@@ -3931,319 +4962,859 @@
       return a;
     }
 
-    function startPracticeMode(mode) {
-      state.practiceMode = mode;
-      document.querySelectorAll('#practiceModeTabs .seg-btn').forEach(b => {
-        b.classList.toggle('active', b.dataset.practiceMode === mode);
+    function getPracticePoolForSelection(overrideWords = null) {
+      if (Array.isArray(overrideWords)) return [...overrideWords];
+      const deckIds = state.practice.selectedDeckIds || ['all'];
+      const isAll = deckIds.includes('all') || deckIds.length === 0;
+      let vocabSet = null;
+      if (!isAll) {
+        vocabSet = new Set();
+        deckIds.forEach(dId => {
+          getVocabIdsForDeck(dId).forEach(vId => vocabSet.add(vId));
+        });
+      }
+      const mode = state.practice.selectedMode || 'mixed';
+      const scoped = state.vocabulary.filter(v => !vocabSet || vocabSet.has(v.id));
+      if (mode === 'srs') return getSmartSrsReviewPool(scoped, state.reviewHistory);
+      if (mode === 'fill') return scoped.filter(v => Boolean(v.enExample && v.enExample.trim()));
+      return scoped;
+    }
+
+    function formatDuration(ms) {
+      const sec = Math.max(1, Math.round(ms / 1000));
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m > 0 ? `${m} phút ${s} giây` : `${s} giây`;
+    }
+
+    // Build Smart Random Mixed Practice Question Queue
+    function buildMixedPracticeQuestions(pool, maxQuestions, allVocab = state.vocabulary) {
+      if (!pool || pool.length === 0) return [];
+      const targetTotal = maxQuestions > 0 ? Math.min(maxQuestions, Math.max(pool.length, maxQuestions)) : pool.length;
+      const hasMultipleVocab = (allVocab || []).length >= 2;
+
+      const eligibleTypesForWord = (w) => {
+        const types = ['flashcard'];
+        if (hasMultipleVocab && w.viMeaning && w.viMeaning.trim()) {
+          types.push('mcq', 'en_vi');
+        }
+        if (w.viMeaning && w.viMeaning.trim()) {
+          types.push('vi_en');
+        }
+        if (w.enExample && w.enExample.trim()) {
+          types.push('fill');
+        }
+        return types;
+      };
+
+      // Prioritize weaker/newer words first while keeping randomness
+      const orderedPool = shuffle(pool);
+      const usedPairs = new Set();
+      const typeCounts = { flashcard: 0, mcq: 0, fill: 0, en_vi: 0, vi_en: 0 };
+      const queue = [];
+
+      // Cap total questions to unique (word, type) pairs available if pool is small
+      let maxUniquePairs = 0;
+      pool.forEach(w => { maxUniquePairs += eligibleTypesForWord(w).length; });
+      const finalCount = Math.min(targetTotal, maxUniquePairs);
+
+      for (let i = 0; i < finalCount; i++) {
+        const lastWordId = queue.length > 0 ? queue[queue.length - 1].word.id : null;
+        const lastType = queue.length > 0 ? queue[queue.length - 1].type : null;
+        const prevType = queue.length > 1 ? queue[queue.length - 2].type : null;
+        const avoidType = (lastType && lastType === prevType) ? lastType : null;
+
+        // Build candidate (word, type) pairs avoiding repeats
+        const candidates = [];
+        for (const w of orderedPool) {
+          const types = eligibleTypesForWord(w);
+          for (const t of types) {
+            const pairKey = `${w.id}::${t}`;
+            if (usedPairs.has(pairKey)) continue;
+            const reps = w.srs?.repetitions || 0;
+            // Adaptive weighting:
+            // - Early items & low-rep words favor flashcard / mcq / en_vi
+            // - Higher-rep words favor fill / vi_en
+            let weight = 10;
+            if (i < 3 && (t === 'flashcard' || t === 'mcq')) weight += 5;
+            if (reps >= 2 && (t === 'fill' || t === 'vi_en')) weight += 5;
+            if (reps < 2 && (t === 'flashcard' || t === 'mcq' || t === 'en_vi')) weight += 3;
+            // Balance distribution across types
+            weight -= typeCounts[t] * 3.2;
+            // Avoid same type >2 in a row
+            if (avoidType && t === avoidType) weight -= 18;
+            else if (lastType && t === lastType) weight -= 5;
+            // Avoid same word consecutively
+            if (lastWordId && w.id === lastWordId) weight -= 22;
+            // Small jitter for variety
+            weight += Math.random() * 3.5;
+            candidates.push({ word: w, type: t, pairKey, weight });
+          }
+        }
+
+        if (candidates.length === 0) break;
+        candidates.sort((a, b) => b.weight - a.weight);
+        const chosen = candidates[0];
+        usedPairs.add(chosen.pairKey);
+        typeCounts[chosen.type] = (typeCounts[chosen.type] || 0) + 1;
+
+        // Pre-generate options for choice-based questions so distractors never duplicate
+        let options = null;
+        let mcqDirection = 'en_vi';
+        if (chosen.type === 'mcq' || chosen.type === 'en_vi') {
+          if (chosen.type === 'mcq' && Math.random() < 0.45) mcqDirection = 'vi_en';
+          const distractors = shuffle(
+            allVocab.filter(v => v.id !== chosen.word.id && (mcqDirection === 'en_vi' ? v.viMeaning !== chosen.word.viMeaning : v.wordLower !== chosen.word.wordLower))
+          ).slice(0, 3);
+          options = shuffle([chosen.word, ...distractors]);
+        }
+
+        queue.push({
+          qKey: `mix-${i}-${chosen.word.id}-${chosen.type}`,
+          word: chosen.word,
+          type: chosen.type,
+          mcqDirection,
+          options
+        });
+      }
+
+      return queue;
+    }
+
+    // Unified, Deduplicated Answer Recorder (Audio + Optional Smart SRS + Daily Goal)
+    async function recordAnswerResult({ word, qKey, qType, quality, correct, isSrs }) {
+      const p = state.practice;
+      if (p.answeredItemKeys.has(qKey)) return false; // Strict deduplication guard
+      p.answeredItemKeys.add(qKey);
+
+      // Audio Feedback (non-blocking, respects Settings)
+      if (correct) SoundFX.playCorrect();
+      else SoundFX.playIncorrect();
+
+      if (correct) p.correctCount += 1;
+      else {
+        p.incorrectCount += 1;
+        p.incorrectWords.push(word);
+      }
+
+      if (qType) {
+        if (!p.typeStats[qType]) p.typeStats[qType] = { total: 0, correct: 0 };
+        p.typeStats[qType].total += 1;
+        if (correct) p.typeStats[qType].correct += 1;
+      }
+
+      const wasNew = word.status === 'new';
+
+      // Update SRS strictly when isSrs is true
+      if (isSrs) {
+        const q = quality ?? (correct ? 4 : 1);
+        const result = computeSM2(word.srs, q);
+        word.status = result.status;
+        word.srs = result.srs;
+        await DB.put('vocabulary', word);
+        p.srsUpdatedCount += 1;
+      }
+
+      await DB.add('reviewHistory', {
+        vocabId: word.id,
+        quality: quality ?? (correct ? 4 : 1),
+        correct: Boolean(correct),
+        mode: p.selectedMode,
+        subType: qType || p.selectedMode,
+        isSrsReview: Boolean(isSrs),
+        wasNew,
+        timestamp: new Date().toISOString(),
+        dateKey: todayKey()
       });
-      renderPracticeDeckBanner();
-      const pool = getPracticePool();
-      if (mode === 'flashcard') initFlashcard(pool);
-      else if (mode === 'matching') initMatching(pool, 'viMeaning');
-      else if (mode === 'wordmatch') initMatching(pool, state.practice.wmTarget);
-      else if (mode === 'fill') initFillBlank(pool);
-      else if (mode === 'mcq') initMcq(pool);
+
+      // Keep in-memory reviewHistory fresh for Daily Goal celebration
+      state.reviewHistory.push({
+        vocabId: word.id,
+        quality: quality ?? (correct ? 4 : 1),
+        correct: Boolean(correct),
+        mode: p.selectedMode,
+        isSrsReview: Boolean(isSrs),
+        wasNew,
+        timestamp: new Date().toISOString(),
+        dateKey: todayKey()
+      });
+      await checkAndCelebrateDailyGoal();
+      return true;
     }
 
-    // 12A. Flashcard + SM-2 SRS
-    function initFlashcard(pool) {
-      state.practice.flashcards = shuffle(pool);
-      state.practice.fcIndex = 0;
-      state.practice.fcFlipped = false;
-      renderFlashcard();
+    function renderPracticeRoot() {
+      if (state.practice.screen === 'session') renderPracticeSession();
+      else if (state.practice.screen === 'result') renderPracticeResult();
+      else renderPracticeSelection();
     }
 
-    function renderFlashcard() {
-      const stage = document.getElementById('practiceStage');
-      const cards = state.practice.flashcards;
-      if (cards.length === 0) {
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Không có thẻ nào trong nhóm này</h4>
-          <p>Hãy thêm từ vựng mới hoặc đổi sang "Tất cả từ trong Deck".</p>
-          <button class="btn btn-sm btn-primary" id="btnFcAdd">Thêm từ mới</button>
-        </div>`;
-        document.getElementById('btnFcAdd')?.addEventListener('click', () => openVocabModal());
+    // --- SCREEN 1: PRACTICE SELECTION ---
+    function renderPracticeSelection() {
+      const root = document.getElementById('practiceRoot');
+      if (!root) return;
+      const selDecks = state.practice.selectedDeckIds || ['all'];
+      const isAll = selDecks.includes('all') || selDecks.length === 0;
+      const selMode = state.practice.selectedMode || 'mixed';
+      const modeObj = PRACTICE_MODES.find(m => m.id === selMode) || PRACTICE_MODES[0];
+      const estimatedPool = getPracticePoolForSelection();
+      const qCount = state.practice.mixedQuestionCount ?? 20;
+
+      const selectedDeckNames = isAll
+        ? 'Tất cả Deck (All Decks)'
+        : selDecks.map(id => state.decks.find(d => d.id === id)?.name).filter(Boolean).join(', ');
+
+      root.innerHTML = `
+        <div class="glass-card">
+          <div class="section-header" style="margin-bottom:4px;">
+            <div>
+              <h2 class="section-title">1. Chọn Bộ thẻ (Choose Deck)</h2>
+              <p class="section-sub">Có thể chọn All Decks hoặc chạm nhiều Deck cùng lúc</p>
+            </div>
+          </div>
+          <div class="practice-deck-grid" id="pDeckSelectionGrid">
+            <button type="button" class="p-deck-chip ${isAll ? 'selected' : ''}" data-p-deck="all">
+              <span style="font-size:18px;">📚</span>
+              <div style="min-width:0;">
+                <div style="font-size:13px;font-weight:700;">All Decks</div>
+                <div class="small muted">${state.vocabulary.length} từ</div>
+              </div>
+            </button>
+            ${state.decks.map(d => {
+              const count = getVocabIdsForDeck(d.id).size;
+              const active = !isAll && selDecks.includes(d.id);
+              const st = getDeckThemeStyle(d);
+              return `
+                <button type="button" class="p-deck-chip ${active ? 'selected' : ''}" data-p-deck="${escapeHtml(d.id)}" style="${active && st.accent ? `border-color:${st.accent};background:${st.iconBg};` : ''}">
+                  <span style="font-size:18px;">${escapeHtml(d.icon || '📘')}</span>
+                  <div style="min-width:0;">
+                    <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${st.accent ? `color:${st.titleColor};` : ''}">${escapeHtml(d.name)}</div>
+                    <div class="small muted">${count} từ</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <h2 class="section-title">2. Chọn Phương pháp (Practice Mode)</h2>
+          <div class="practice-mode-grid" id="pModeSelectionGrid">
+            ${PRACTICE_MODES.map(m => `
+              <button type="button" class="p-mode-card ${selMode === m.id ? 'selected' : ''}" data-p-mode="${m.id}">
+                <span class="p-mode-icon">${m.icon}</span>
+                <span class="p-mode-title">${escapeHtml(m.title)}</span>
+                <span class="p-mode-desc">${escapeHtml(m.desc)}</span>
+              </button>
+            `).join('')}
+          </div>
+
+          ${selMode === 'mixed' ? `
+            <div class="glass-card compact mt-12" style="margin-bottom:0;">
+              <div class="grid-2" style="align-items:center;">
+                <div class="field" style="margin-bottom:0;">
+                  <label for="pMixedCountSelect">Số lượng câu hỏi</label>
+                  <select id="pMixedCountSelect" class="select">
+                    <option value="10" ${qCount === 10 ? 'selected' : ''}>10 câu</option>
+                    <option value="15" ${qCount === 15 ? 'selected' : ''}>15 câu</option>
+                    <option value="20" ${qCount === 20 ? 'selected' : ''}>20 câu (Mặc định)</option>
+                    <option value="30" ${qCount === 30 ? 'selected' : ''}>30 câu</option>
+                    <option value="0" ${qCount === 0 ? 'selected' : ''}>Tất cả từ khả dụng</option>
+                  </select>
+                </div>
+                <div class="toggle-row" style="padding:4px 0;">
+                  <div>
+                    <div style="font-size:13px;font-weight:700;">Cập nhật lịch SRS</div>
+                    <div class="small muted">Bật nếu dùng làm buổi SRS Review</div>
+                  </div>
+                  <label class="toggle-switch">
+                    <input type="checkbox" id="pMixedUpdateSrs" ${state.practice.updateSrsInMixed ? 'checked' : ''} />
+                    <span class="toggle-slider"></span>
+                  </label>
+                </div>
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="glass-card" style="background:var(--glass-bg-strong);">
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px;">
+            <div class="small muted"><strong>Deck đã chọn:</strong> ${escapeHtml(selectedDeckNames)}</div>
+            <div class="small muted"><strong>Chế độ:</strong> ${modeObj.icon} ${escapeHtml(modeObj.title)}</div>
+            <div class="small muted"><strong>Trạng thái SRS:</strong> ${selMode === 'srs' || (selMode === 'mixed' && state.practice.updateSrsInMixed) ? '<span style="color:var(--status-green);font-weight:700;">Ghi nhận &amp; cập nhật lịch SRS</span>' : '<span>Luyện tập tự do (không đổi lịch SRS)</span>'}</div>
+            <div class="small muted"><strong>Số từ khả dụng:</strong> <strong style="color:var(--accent);font-size:14.5px;">${estimatedPool.length} từ</strong></div>
+          </div>
+          <button type="button" class="btn btn-primary btn-block" id="btnStartPracticeSession" ${estimatedPool.length === 0 ? 'disabled style="opacity:0.55;"' : ''}>
+            Start Practice (${estimatedPool.length} từ)
+          </button>
+          ${estimatedPool.length === 0 ? `<div class="small muted mt-8" style="text-align:center;">${selMode === 'fill' ? 'Cần có từ kèm Câu ví dụ tiếng Anh cho chế độ Fill in the Blank.' : 'Chưa có từ phù hợp trong Deck đã chọn. Hãy thêm từ mới hoặc chọn All Decks.'}</div>` : ''}
+        </div>
+      `;
+
+      root.querySelectorAll('[data-p-deck]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.pDeck;
+          if (id === 'all') {
+            state.practice.selectedDeckIds = ['all'];
+          } else {
+            let list = (state.practice.selectedDeckIds || []).filter(x => x !== 'all');
+            if (list.includes(id)) list = list.filter(x => x !== id);
+            else list.push(id);
+            state.practice.selectedDeckIds = list.length ? list : ['all'];
+          }
+          renderPracticeSelection();
+        });
+      });
+
+      root.querySelectorAll('[data-p-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.practice.selectedMode = btn.dataset.pMode;
+          renderPracticeSelection();
+        });
+      });
+
+      document.getElementById('pMixedCountSelect')?.addEventListener('change', (e) => {
+        state.practice.mixedQuestionCount = Number(e.target.value);
+      });
+
+      document.getElementById('pMixedUpdateSrs')?.addEventListener('change', (e) => {
+        state.practice.updateSrsInMixed = e.target.checked;
+        renderPracticeSelection();
+      });
+
+      document.getElementById('btnStartPracticeSession')?.addEventListener('click', () => startPracticeSession());
+    }
+
+    function startPracticeSession(overrideWords = null, options = {}) {
+      const pool = getPracticePoolForSelection(overrideWords);
+      const mode = options.mode || state.practice.selectedMode || 'mixed';
+      state.practice.selectedMode = mode;
+
+      if (pool.length === 0) {
+        toast('Không có từ nào phù hợp để bắt đầu phiên học.', 'warn');
+        state.practice.screen = 'selection';
+        renderPracticeSelection();
+        return;
+      }
+      if (mode === 'mcq' && state.vocabulary.length < 4) {
+        toast('Chế độ Multiple Choice cần ít nhất 4 từ trong kho từ vựng.', 'warn');
         return;
       }
 
+      const isSrs = options.isSrsSession !== undefined
+        ? Boolean(options.isSrsSession)
+        : (mode === 'srs' || (mode === 'mixed' && Boolean(state.practice.updateSrsInMixed)));
+
+      const orderedPool = isSrs ? sortSmartSrsQueue(pool, state.reviewHistory) : shuffle(pool);
+
+      state.practice.screen = 'session';
+      state.practice.isSrsSession = isSrs;
+      state.practice.sessionLabel = options.sessionLabel || '';
+      state.practice.sessionPool = orderedPool;
+      state.practice.startedAt = Date.now();
+      state.practice.correctCount = 0;
+      state.practice.incorrectCount = 0;
+      state.practice.srsUpdatedCount = 0;
+      state.practice.incorrectWords = [];
+      state.practice.answeredItemKeys = new Set();
+      state.practice.typeStats = {};
+
+      state.practice.fcIndex = 0;
+      state.practice.fcFlipped = false;
+      state.practice.fcAnimating = false;
+      state.practice.mixedIndex = 0;
+      state.practice.mixedAnswered = false;
+      state.practice.mixedFlipped = false;
+      state.practice.mixedHintShown = false;
+      state.practice.fillIndex = 0;
+      state.practice.fillAnswered = false;
+      state.practice.mcqIndex = 0;
+      state.practice.mcqAnswered = false;
+
+      if (mode === 'mixed') {
+        const qCount = options.questionCount !== undefined ? options.questionCount : (state.practice.mixedQuestionCount ?? 20);
+        state.practice.mixedQueue = buildMixedPracticeQuestions(orderedPool, qCount, state.vocabulary);
+      } else if (mode === 'fill') {
+        state.practice.fillQueue = orderedPool;
+      } else if (mode === 'mcq') {
+        state.practice.mcqQueue = orderedPool;
+      }
+
+      renderPracticeSession();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    async function exitPracticeSession() {
+      const p = state.practice;
+      const inProgress = (p.correctCount + p.incorrectCount) > 0 || p.fcIndex > 0 || p.mixedIndex > 0 || p.fillIndex > 0 || p.mcqIndex > 0;
+      if (inProgress) {
+        const ok = await showConfirm(
+          'Thoát phiên học?',
+          'Các câu bạn đã hoàn thành đều đã được ghi nhận. Bạn có muốn quay về màn hình chọn Practice?',
+          'Thoát phiên'
+        );
+        if (!ok) return;
+      }
+      state.practice.screen = 'selection';
+      renderPracticeSelection();
+    }
+
+    async function finishPracticeSession() {
+      const p = state.practice;
+      const durationMs = Math.max(1000, Date.now() - (p.startedAt || Date.now()));
+      const totalAnswered = p.correctCount + p.incorrectCount;
+      const totalQuestions = p.selectedMode === 'mixed'
+        ? Math.max(totalAnswered, p.mixedQueue.length)
+        : Math.max(totalAnswered, p.sessionPool.length);
+      const accuracy = totalAnswered > 0 ? Math.round((p.correctCount / totalAnswered) * 100) : 100;
+
+      const uniqueWrongMap = new Map();
+      p.incorrectWords.forEach(w => { if (w && w.id) uniqueWrongMap.set(w.id, w); });
+
+      p.lastResult = {
+        mode: p.selectedMode,
+        isSrsSession: p.isSrsSession,
+        sessionLabel: p.sessionLabel,
+        totalWords: totalQuestions,
+        correct: p.correctCount,
+        incorrect: p.incorrectCount,
+        accuracy,
+        durationLabel: formatDuration(durationMs),
+        srsUpdated: p.srsUpdatedCount,
+        wrongWords: [...uniqueWrongMap.values()],
+        typeStats: { ...p.typeStats }
+      };
+
+      if (totalAnswered > 0) {
+        await DB.add('studySessions', {
+          mode: p.selectedMode,
+          isSrsReview: p.isSrsSession,
+          total: totalAnswered,
+          correct: p.correctCount,
+          durationMs,
+          breakdown: p.typeStats,
+          timestamp: new Date().toISOString(),
+          dateKey: todayKey()
+        });
+      }
+
+      await loadAllData();
+      renderHome();
+      if (state.currentNav === 'statistics') renderStatistics();
+
+      p.screen = 'result';
+      renderPracticeResult();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // --- SCREEN 2: PRACTICE SESSION ---
+    function renderSessionHeader(current, total, extraHtml = '') {
+      const modeObj = PRACTICE_MODES.find(m => m.id === state.practice.selectedMode) || PRACTICE_MODES[0];
+      const title = state.practice.sessionLabel || `${modeObj.icon} ${modeObj.title}`;
+      const pct = total > 0 ? Math.min(100, Math.round((current / total) * 100)) : 0;
+      const srsBadge = state.practice.isSrsSession
+        ? '<span class="srs-status-pill active-srs">🧠 SRS Review</span>'
+        : '<span class="srs-status-pill practice-only">📝 Practice</span>';
+      return `
+        <div class="session-topbar">
+          <button type="button" class="btn btn-sm btn-ghost" id="btnSessionExit">← Thoát</button>
+          <div style="text-align:center;min-width:0;">
+            <div style="font-size:13px;font-weight:750;color:var(--accent);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">${escapeHtml(title)}</div>
+            <div style="margin-top:2px;">${srsBadge}</div>
+          </div>
+          <div class="small muted" style="font-weight:700;flex-shrink:0;">${Math.min(current, total)} / ${total}</div>
+        </div>
+        <div class="progress-track" style="margin-bottom:12px;">
+          <div class="progress-fill" style="width:${pct}%;"></div>
+        </div>
+        ${extraHtml}
+      `;
+    }
+
+    function renderPracticeSession() {
+      const mode = state.practice.selectedMode;
+      if (mode === 'mixed') renderMixedSession();
+      else if (mode === 'flashcard' || mode === 'srs') renderFlashcardSession();
+      else if (mode === 'fill') renderFillSession();
+      else if (mode === 'mcq') renderMcqSession();
+    }
+
+    // 12A. RANDOM MIXED PRACTICE SESSION (5 Question Types)
+    function renderMixedSession(isNewCard = false) {
+      const root = document.getElementById('practiceRoot');
+      const queue = state.practice.mixedQueue;
+      if (state.practice.mixedIndex >= queue.length) {
+        finishPracticeSession();
+        return;
+      }
+
+      const qItem = queue[state.practice.mixedIndex];
+      const card = qItem.word;
+      const tMeta = MIXED_TYPE_META[qItem.type] || { label: qItem.type, icon: '🎲' };
+      const header = renderSessionHeader(
+        state.practice.mixedIndex + 1,
+        queue.length,
+        `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="mixed-type-badge">${tMeta.icon} ${escapeHtml(tMeta.label)}</span>
+          <span class="small muted">Đúng: <strong style="color:var(--status-green);">${state.practice.correctCount}</strong> • Sai: <strong style="color:var(--status-red);">${state.practice.incorrectCount}</strong></span>
+        </div>`
+      );
+
+      // Type A: Flashcard inside Mixed Practice
+      if (qItem.type === 'flashcard') {
+        const flipped = state.practice.mixedFlipped;
+        root.innerHTML = header + `
+          <div class="flashcard-stage">
+            <div class="flashcard-track ${isNewCard ? 'slide-in' : ''}" id="mixFcTrackEl">
+              <div class="flashcard ${flipped ? 'flipped' : ''}" id="mixFcCardEl">
+                <div class="flashcard-face flashcard-front">
+                  <span class="badge badge-neutral">${escapeHtml(card.specialty || 'Medical')}</span>
+                  <div style="font-size:26px;font-weight:800;word-break:break-word;">${escapeHtml(card.word)}</div>
+                  ${card.ipa ? `<div class="vocab-ipa" style="font-size:14.5px;">${escapeHtml(card.ipa)}</div>` : ''}
+                  <button type="button" class="btn btn-sm btn-soft" id="btnMixSpeakWord">🔊 Nghe phát âm</button>
+                  <div class="small muted" style="margin-top:6px;">Chạm vào thẻ để lật xem nghĩa</div>
+                </div>
+                <div class="flashcard-face flashcard-back">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                    <strong style="font-size:19px;">${escapeHtml(card.word)}</strong>
+                    <button type="button" class="icon-btn sm" id="btnMixSpeakWordBack" aria-label="Phát âm">🔊</button>
+                  </div>
+                  ${card.ipa ? `<div class="vocab-ipa">${escapeHtml(card.ipa)}</div>` : ''}
+                  <div style="font-size:18px;font-weight:750;color:var(--accent);">${escapeHtml(card.viMeaning)}</div>
+                  ${card.enDefinition ? `<div class="small"><strong>EN:</strong> ${escapeHtml(card.enDefinition)}</div>` : ''}
+                  ${card.enExample ? `<div class="vocab-example">${escapeHtml(card.enExample)}${card.viExample ? `<div class="small muted mt-8">${escapeHtml(card.viExample)}</div>` : ''}</div>` : ''}
+                </div>
+              </div>
+            </div>
+          </div>
+          ${flipped ? `
+            <div class="srs-buttons">
+              <button type="button" class="srs-btn srs-again" data-mix-fc-q="1">Again<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 1) : 'Chưa nhớ'}</small></button>
+              <button type="button" class="srs-btn srs-hard" data-mix-fc-q="3">Hard<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 3) : 'Hơi khó'}</small></button>
+              <button type="button" class="srs-btn srs-good" data-mix-fc-q="4">Good<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 4) : 'Nhớ tốt'}</small></button>
+              <button type="button" class="srs-btn srs-easy" data-mix-fc-q="5">Easy<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 5) : 'Rất dễ'}</small></button>
+            </div>
+          ` : `
+            <button type="button" class="btn btn-primary btn-block" id="btnMixFcFlip">Lật thẻ xem đáp án</button>
+          `}
+        `;
+
+        document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
+        const fcEl = document.getElementById('mixFcCardEl');
+        const toggleFlip = () => {
+          state.practice.mixedFlipped = !state.practice.mixedFlipped;
+          fcEl.classList.toggle('flipped', state.practice.mixedFlipped);
+          setTimeout(() => { if (state.practice.screen === 'session') renderMixedSession(false); }, 250);
+        };
+        fcEl.addEventListener('click', (e) => { if (!e.target.closest('button')) toggleFlip(); });
+        document.getElementById('btnMixFcFlip')?.addEventListener('click', toggleFlip);
+        document.getElementById('btnMixSpeakWord')?.addEventListener('click', (e) => { e.stopPropagation(); speakText(card.word); });
+        document.getElementById('btnMixSpeakWordBack')?.addEventListener('click', (e) => { e.stopPropagation(); speakText(card.word); });
+
+        root.querySelectorAll('[data-mix-fc-q]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            const q = Number(btn.dataset.mixFcQ);
+            const ok = q >= 3;
+            await recordAnswerResult({ word: card, qKey: qItem.qKey, qType: 'flashcard', quality: q, correct: ok, isSrs: state.practice.isSrsSession });
+            state.practice.mixedIndex += 1;
+            state.practice.mixedFlipped = false;
+            renderMixedSession(true);
+          });
+        });
+        return;
+      }
+
+      // Type B (Multiple Choice) & Type D (English -> Vietnamese)
+      if (qItem.type === 'mcq' || qItem.type === 'en_vi') {
+        const isViToEn = qItem.type === 'mcq' && qItem.mcqDirection === 'vi_en';
+        const promptText = isViToEn ? card.viMeaning : card.word;
+        const options = qItem.options || [card];
+
+        root.innerHTML = header + `
+          <div class="glass-card" id="mixQuestionCard">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;">
+              <div>
+                <div class="small muted" style="margin-bottom:4px;">${isViToEn ? 'Chọn từ tiếng Anh tương ứng:' : 'Chọn nghĩa tiếng Việt đúng:'}</div>
+                <div style="font-size:23px;font-weight:800;word-break:break-word;">${escapeHtml(promptText)}</div>
+                ${!isViToEn && card.ipa ? `<div class="vocab-ipa">${escapeHtml(card.ipa)}</div>` : ''}
+              </div>
+              ${!isViToEn ? '<button type="button" class="icon-btn" id="btnMixSpeakPrompt" aria-label="Phát âm">🔊</button>' : ''}
+            </div>
+            <div id="mixChoiceList">
+              ${options.map(opt => `
+                <button type="button" class="choice-btn" data-mix-opt="${escapeHtml(opt.id)}">
+                  ${escapeHtml(isViToEn ? opt.word : opt.viMeaning)}
+                </button>
+              `).join('')}
+            </div>
+            <div id="mixFeedbackBox" class="mt-12"></div>
+            <div id="mixNextWrap" class="mt-12 hidden">
+              <button type="button" class="btn btn-primary btn-block" id="btnMixNext">Câu tiếp theo →</button>
+            </div>
+          </div>
+        `;
+
+        document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
+        document.getElementById('btnMixSpeakPrompt')?.addEventListener('click', () => speakText(card.word));
+        root.querySelectorAll('[data-mix-opt]').forEach(btn => {
+          btn.addEventListener('click', async () => {
+            if (state.practice.mixedAnswered) return;
+            state.practice.mixedAnswered = true;
+            const ok = btn.dataset.mixOpt === card.id;
+            const qCard = document.getElementById('mixQuestionCard');
+            qCard?.classList.add(ok ? 'fb-correct-pulse' : 'fb-wrong-pulse');
+
+            root.querySelectorAll('[data-mix-opt]').forEach(b => {
+              b.disabled = true;
+              if (b.dataset.mixOpt === card.id) b.classList.add('correct');
+              else if (b === btn) b.classList.add('wrong');
+            });
+
+            await recordAnswerResult({ word: card, qKey: qItem.qKey, qType: qItem.type, quality: ok ? 4 : 1, correct: ok, isSrs: state.practice.isSrsSession });
+
+            document.getElementById('mixFeedbackBox').innerHTML = `
+              <div class="notice-banner ${ok ? 'info' : ''}" style="${ok ? 'background:var(--status-green-bg);color:var(--status-green);' : 'background:var(--status-red-bg);color:var(--status-red);'}">
+                <div>
+                  <strong>${ok ? '✓ Chính xác!' : `✕ Chưa đúng. Đáp án đúng: ${escapeHtml(isViToEn ? card.word : card.viMeaning)}`}</strong>
+                  <div class="small mt-8" style="color:var(--text-primary);">${escapeHtml(card.word)} ${card.ipa ? `(${escapeHtml(card.ipa)})` : ''} — ${escapeHtml(card.viMeaning)}</div>
+                  ${card.enDefinition ? `<div class="small muted">${escapeHtml(card.enDefinition)}</div>` : ''}
+                </div>
+              </div>
+            `;
+            document.getElementById('mixNextWrap').classList.remove('hidden');
+          });
+        });
+
+        document.getElementById('btnMixNext')?.addEventListener('click', () => {
+          state.practice.mixedIndex += 1;
+          state.practice.mixedAnswered = false;
+          renderMixedSession(true);
+        });
+        return;
+      }
+
+      // Type C (Fill in the Blank) & Type E (Vietnamese -> English)
+      const isFill = qItem.type === 'fill';
+      let maskedSentence = '';
+      if (isFill) {
+        const escapedWord = card.word.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const regex = new RegExp(escapedWord, 'ig');
+        maskedSentence = regex.test(card.enExample)
+          ? card.enExample.replace(regex, '________')
+          : `${card.enExample} (Từ cần điền: ________)`;
+      }
+
+      root.innerHTML = header + `
+        <div class="glass-card" id="mixInputCard">
+          ${isFill ? `
+            <div class="small muted" style="margin-bottom:4px;">Điền từ tiếng Anh còn thiếu vào câu ví dụ:</div>
+            <p style="font-size:16.5px;font-weight:650;line-height:1.58;margin:4px 0 10px;">${escapeHtml(maskedSentence)}</p>
+            <div class="small muted" style="margin-bottom:12px;">Gợi ý nghĩa: <strong>${escapeHtml(card.viMeaning)}</strong></div>
+          ` : `
+            <div class="small muted" style="margin-bottom:4px;">Nhập từ tiếng Anh tương ứng với nghĩa tiếng Việt:</div>
+            <div style="font-size:22px;font-weight:800;color:var(--accent);margin:6px 0 10px;">${escapeHtml(card.viMeaning)}</div>
+            ${card.viDefinition ? `<div class="small muted" style="margin-bottom:10px;">${escapeHtml(card.viDefinition)}</div>` : ''}
+          `}
+          <form id="mixInputForm">
+            <div class="field">
+              <input type="text" id="mixTextInput" class="input" placeholder="Nhập từ tiếng Anh..." autocomplete="off" autocapitalize="none" spellcheck="false" />
+            </div>
+            <div class="btn-row">
+              <button type="submit" class="btn btn-primary" id="btnMixCheckInput">Kiểm tra</button>
+              <button type="button" class="btn btn-ghost" id="btnMixHint">💡 Gợi ý chữ đầu</button>
+              ${isFill ? '<button type="button" class="btn btn-soft" id="btnMixSpeakEx">🔊 Nghe câu</button>' : ''}
+            </div>
+          </form>
+          <div id="mixHintBox" class="small muted mt-8"></div>
+          <div id="mixInputFeedback" class="mt-12"></div>
+        </div>
+      `;
+
+      document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
+      document.getElementById('btnMixSpeakEx')?.addEventListener('click', () => speakText(card.enExample));
+      document.getElementById('btnMixHint')?.addEventListener('click', () => {
+        const w = card.word.trim();
+        const hint = w.split(/\s+/).map(part => part.length > 2 ? `${part[0]}${'•'.repeat(part.length - 1)}` : part).join(' ');
+        document.getElementById('mixHintBox').innerHTML = `Gợi ý: <strong>${escapeHtml(hint)}</strong> (${w.length} ký tự)`;
+      });
+
+      document.getElementById('mixInputForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (state.practice.mixedAnswered) return;
+        state.practice.mixedAnswered = true;
+        const inputEl = document.getElementById('mixTextInput');
+        const ans = normalizeWord(inputEl.value);
+        const ok = ans === normalizeWord(card.word);
+        inputEl.disabled = true;
+
+        const cardEl = document.getElementById('mixInputCard');
+        cardEl?.classList.add(ok ? 'fb-correct-pulse' : 'fb-wrong-pulse');
+
+        await recordAnswerResult({ word: card, qKey: qItem.qKey, qType: qItem.type, quality: ok ? 4 : 1, correct: ok, isSrs: state.practice.isSrsSession });
+
+        document.getElementById('mixInputFeedback').innerHTML = `
+          <div class="notice-banner ${ok ? 'info' : ''}" style="${ok ? 'background:var(--status-green-bg);color:var(--status-green);' : 'background:var(--status-red-bg);color:var(--status-red);'}">
+            <div>
+              <strong>${ok ? '✓ Chính xác!' : `✕ Chưa đúng. Đáp án: ${escapeHtml(card.word)}`}</strong>
+              <div class="small mt-8" style="color:var(--text-primary);">${escapeHtml(card.ipa || '')} — ${escapeHtml(card.viMeaning)}</div>
+              ${card.enExample ? `<div class="small muted">${escapeHtml(card.enExample)}</div>` : ''}
+            </div>
+          </div>
+        `;
+        const checkBtn = document.getElementById('btnMixCheckInput');
+        if (checkBtn) {
+          checkBtn.outerHTML = '<button type="button" class="btn btn-primary" id="btnMixInputNext">Câu tiếp theo →</button>';
+          document.getElementById('btnMixInputNext').addEventListener('click', () => {
+            state.practice.mixedIndex += 1;
+            state.practice.mixedAnswered = false;
+            renderMixedSession(true);
+          });
+        }
+      });
+    }
+
+    // 12B. Flashcard & SRS Review Session (3D Flip + Slide Transition + Swipe + Audio)
+    function renderFlashcardSession(isNewCard = false) {
+      const root = document.getElementById('practiceRoot');
+      const cards = state.practice.sessionPool;
       if (state.practice.fcIndex >= cards.length) {
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Hoàn thành phiên ôn tập Flashcard!</h4>
-          <p>Bạn đã ôn xong ${cards.length} thẻ và lịch ôn SRS đã được cập nhật vào IndexedDB.</p>
-          <button class="btn btn-sm btn-primary" id="btnFcRestart">Ôn lại phiên mới</button>
-        </div>`;
-        document.getElementById('btnFcRestart')?.addEventListener('click', () => startPracticeMode('flashcard'));
+        finishPracticeSession();
         return;
       }
 
       const card = cards[state.practice.fcIndex];
       const flipped = state.practice.fcFlipped;
 
-      stage.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;" class="small muted">
-          <span>Thẻ ${state.practice.fcIndex + 1} / ${cards.length}</span>
-          <span>Rep: ${card.srs?.repetitions || 0} • EF: ${card.srs?.easeFactor || 2.5}</span>
-        </div>
+      root.innerHTML = `
+        ${renderSessionHeader(state.practice.fcIndex + 1, cards.length)}
         <div class="flashcard-stage">
-          <div class="flashcard ${flipped ? 'flipped' : ''}" id="fcCardEl">
-            <div class="flashcard-face flashcard-front">
-              <span class="badge badge-neutral">${escapeHtml(card.specialty || 'Medical')}</span>
-              <div style="font-size:26px;font-weight:800;letter-spacing:-0.02em;word-break:break-word;">${escapeHtml(card.word)}</div>
-              <button type="button" class="btn btn-sm btn-soft" id="btnFcSpeakWord">🔊 Nghe phát âm</button>
-              <div class="small muted">Chạm vào thẻ để lật xem nghĩa &amp; ví dụ</div>
-            </div>
-            <div class="flashcard-face flashcard-back">
-              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
-                <strong style="font-size:19px;">${escapeHtml(card.word)}</strong>
-                <button type="button" class="icon-btn sm" id="btnFcSpeakWordBack">🔊</button>
+          <div class="flashcard-track ${isNewCard ? 'slide-in' : ''}" id="fcTrackEl">
+            <div class="flashcard ${flipped ? 'flipped' : ''}" id="fcCardEl">
+              <div class="flashcard-face flashcard-front">
+                <span class="badge badge-neutral">${escapeHtml(card.specialty || 'Medical')}</span>
+                <div style="font-size:27px;font-weight:800;letter-spacing:-0.02em;word-break:break-word;">${escapeHtml(card.word)}</div>
+                ${card.ipa ? `<div class="vocab-ipa" style="font-size:14.5px;">${escapeHtml(card.ipa)}</div>` : ''}
+                <button type="button" class="btn btn-sm btn-soft" id="btnFcSpeakWord">🔊 Nghe phát âm</button>
+                <div class="small muted" style="margin-top:6px;">Chạm vào thẻ để lật 3D xem nghĩa</div>
               </div>
-              ${card.ipa ? `<div class="vocab-ipa">${escapeHtml(card.ipa)}</div>` : ''}
-              <div style="font-size:17px;font-weight:700;color:var(--accent);">${escapeHtml(card.viMeaning)}</div>
-              ${card.enDefinition ? `<div class="small"><strong>EN:</strong> ${escapeHtml(card.enDefinition)}</div>` : ''}
-              ${card.viDefinition ? `<div class="small muted"><strong>VN:</strong> ${escapeHtml(card.viDefinition)}</div>` : ''}
-              ${card.enExample ? `
-                <div class="vocab-example">
-                  <div style="display:flex;justify-content:space-between;gap:8px;">
-                    <span>${escapeHtml(card.enExample)}</span>
-                    <button type="button" class="icon-btn sm" id="btnFcSpeakEx" title="Nghe câu ví dụ">🔊</button>
-                  </div>
-                  ${card.viExample ? `<div class="small muted mt-8">${escapeHtml(card.viExample)}</div>` : ''}
+              <div class="flashcard-face flashcard-back">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <strong style="font-size:19px;">${escapeHtml(card.word)}</strong>
+                  <button type="button" class="icon-btn sm" id="btnFcSpeakWordBack" aria-label="Phát âm">🔊</button>
                 </div>
-              ` : ''}
+                ${card.ipa ? `<div class="vocab-ipa">${escapeHtml(card.ipa)}</div>` : ''}
+                <div style="font-size:18px;font-weight:750;color:var(--accent);">${escapeHtml(card.viMeaning)}</div>
+                ${card.enDefinition ? `<div class="small"><strong>EN:</strong> ${escapeHtml(card.enDefinition)}</div>` : ''}
+                ${card.viDefinition ? `<div class="small muted"><strong>VN:</strong> ${escapeHtml(card.viDefinition)}</div>` : ''}
+                ${card.enExample ? `
+                  <div class="vocab-example">
+                    <div style="display:flex;justify-content:space-between;gap:8px;">
+                      <span>${escapeHtml(card.enExample)}</span>
+                      <button type="button" class="icon-btn sm" id="btnFcSpeakEx" title="Nghe câu ví dụ">🔊</button>
+                    </div>
+                    ${card.viExample ? `<div class="small muted mt-8">${escapeHtml(card.viExample)}</div>` : ''}
+                  </div>
+                ` : ''}
+              </div>
             </div>
           </div>
         </div>
         ${flipped ? `
           <div class="srs-buttons">
-            <button class="srs-btn srs-again" data-srs-q="1">Again<small>${previewIntervalLabel(card.srs, 1)}</small></button>
-            <button class="srs-btn srs-hard" data-srs-q="3">Hard<small>${previewIntervalLabel(card.srs, 3)}</small></button>
-            <button class="srs-btn srs-good" data-srs-q="4">Good<small>${previewIntervalLabel(card.srs, 4)}</small></button>
-            <button class="srs-btn srs-easy" data-srs-q="5">Easy<small>${previewIntervalLabel(card.srs, 5)}</small></button>
+            <button type="button" class="srs-btn srs-again" data-srs-q="1">Again<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 1) : 'Chưa nhớ'}</small></button>
+            <button type="button" class="srs-btn srs-hard" data-srs-q="3">Hard<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 3) : 'Hơi khó'}</small></button>
+            <button type="button" class="srs-btn srs-good" data-srs-q="4">Good<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 4) : 'Nhớ tốt'}</small></button>
+            <button type="button" class="srs-btn srs-easy" data-srs-q="5">Easy<small>${state.practice.isSrsSession ? previewIntervalLabel(card.srs, 5) : 'Rất dễ'}</small></button>
           </div>
+          <div class="small muted" style="text-align:center;margin-top:8px;">Mẹo: Vuốt trái = Again • Vuốt phải = Good</div>
         ` : `
-          <button class="btn btn-primary btn-block" id="btnFcFlip">Lật thẻ</button>
+          <button type="button" class="btn btn-primary btn-block" id="btnFcFlip">Lật thẻ xem đáp án</button>
         `}
       `;
 
-      document.getElementById('fcCardEl').addEventListener('click', (e) => {
-        if (e.target.closest('button')) return;
+      document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
+
+      const fcEl = document.getElementById('fcCardEl');
+      const toggleFlip = () => {
+        if (state.practice.fcAnimating) return;
         state.practice.fcFlipped = !state.practice.fcFlipped;
-        renderFlashcard();
+        fcEl.classList.toggle('flipped', state.practice.fcFlipped);
+        setTimeout(() => {
+          if (state.practice.screen === 'session' && !state.practice.fcAnimating) renderFlashcardSession(false);
+        }, 280);
+      };
+
+      fcEl.addEventListener('click', (e) => {
+        if (e.target.closest('button')) return;
+        toggleFlip();
       });
-      document.getElementById('btnFcFlip')?.addEventListener('click', () => {
-        state.practice.fcFlipped = true;
-        renderFlashcard();
-      });
+
+      let touchX = 0, touchY = 0;
+      fcEl.addEventListener('touchstart', (e) => {
+        if (e.touches.length !== 1) return;
+        touchX = e.touches[0].clientX;
+        touchY = e.touches[0].clientY;
+      }, { passive: true });
+      fcEl.addEventListener('touchend', (e) => {
+        if (!state.practice.fcFlipped || state.practice.fcAnimating || !e.changedTouches.length) return;
+        if (touchX < 28 || touchX > window.innerWidth - 28) return;
+        const dx = e.changedTouches[0].clientX - touchX;
+        const dy = e.changedTouches[0].clientY - touchY;
+        if (Math.abs(dx) > 68 && Math.abs(dx) > Math.abs(dy) * 1.6) {
+          rateFlashcard(card, dx > 0 ? 4 : 1);
+        }
+      }, { passive: true });
+
+      document.getElementById('btnFcFlip')?.addEventListener('click', toggleFlip);
       document.getElementById('btnFcSpeakWord')?.addEventListener('click', (e) => { e.stopPropagation(); speakText(card.word); });
       document.getElementById('btnFcSpeakWordBack')?.addEventListener('click', (e) => { e.stopPropagation(); speakText(card.word); });
       document.getElementById('btnFcSpeakEx')?.addEventListener('click', (e) => { e.stopPropagation(); speakText(card.enExample); });
 
-      stage.querySelectorAll('[data-srs-q]').forEach(btn => {
-        btn.addEventListener('click', async () => {
-          const q = Number(btn.dataset.srsQ);
-          const result = computeSM2(card.srs, q);
-          card.status = result.status;
-          card.srs = result.srs;
-          await DB.put('vocabulary', card);
-          await DB.add('reviewHistory', {
-            vocabId: card.id,
-            quality: q,
-            correct: q >= 3,
-            mode: 'flashcard',
-            timestamp: new Date().toISOString(),
-            dateKey: todayKey()
-          });
-          if (q === 1) {
-            // Re-queue failed card at end of current session
-            state.practice.flashcards.push(card);
-          }
+      root.querySelectorAll('[data-srs-q]').forEach(btn => {
+        btn.addEventListener('click', () => rateFlashcard(card, Number(btn.dataset.srsQ)));
+      });
+    }
+
+    async function rateFlashcard(card, quality) {
+      if (state.practice.fcAnimating) return;
+      state.practice.fcAnimating = true;
+
+      const fcEl = document.getElementById('fcCardEl');
+      const trackEl = document.getElementById('fcTrackEl');
+      const fbClass = quality === 1 ? 'fb-again' : quality === 3 ? 'fb-hard' : quality === 4 ? 'fb-good' : 'fb-easy';
+      fcEl?.classList.add(fbClass);
+
+      const qKey = `fc-${state.practice.fcIndex}-${card.id}`;
+      await recordAnswerResult({
+        word: card,
+        qKey,
+        qType: 'flashcard',
+        quality,
+        correct: quality >= 3,
+        isSrs: state.practice.isSrsSession
+      });
+
+      const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setTimeout(() => {
+        trackEl?.classList.add('slide-out-left');
+        setTimeout(async () => {
           state.practice.fcIndex += 1;
           state.practice.fcFlipped = false;
-          await loadAllData();
-          renderHome();
-          renderFlashcard();
-        });
-      });
+          state.practice.fcAnimating = false;
+          if (state.practice.fcIndex >= state.practice.sessionPool.length) {
+            finishPracticeSession();
+          } else {
+            renderFlashcardSession(true);
+          }
+        }, reduced ? 80 : 210);
+      }, reduced ? 40 : 120);
     }
 
-    // 12B & 12C. Matching (EN-VN) & Word Matching (EN -> IPA / VN / EN Def)
-    function initMatching(pool, targetField) {
-      const eligible = pool.filter(w => {
-        if (targetField === 'ipa') return Boolean(w.ipa && w.ipa.trim());
-        if (targetField === 'enDefinition') return Boolean(w.enDefinition && w.enDefinition.trim());
-        return Boolean(w.viMeaning && w.viMeaning.trim());
-      });
-      const count = Math.min(state.practice.matchSize || 5, eligible.length);
-      state.practice.matchPairs = shuffle(eligible).slice(0, count);
-      state.practice.matchLeftOrder = shuffle(state.practice.matchPairs);
-      state.practice.matchRightOrder = shuffle(state.practice.matchPairs);
-      state.practice.matchLeft = null;
-      state.practice.matchRight = null;
-      state.practice.matchMatchedIds = new Set();
-      state.practice.matchAttempts = 0;
-      state.practice.matchCorrect = 0;
-      state.practice.matchTargetField = targetField;
-      renderMatching();
-    }
-
-    function renderMatching() {
-      const stage = document.getElementById('practiceStage');
-      const isWordMatch = state.practiceMode === 'wordmatch';
-      const target = state.practice.matchTargetField;
-
-      const controlsHtml = `
-        <div class="glass-card compact" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;">
-          ${isWordMatch ? `
-            <select class="select" id="wmTargetSelect" style="flex:1;min-width:150px;min-height:38px;font-size:13.5px;">
-              <option value="ipa" ${target === 'ipa' ? 'selected' : ''}>Nối với: Phiên âm IPA</option>
-              <option value="viMeaning" ${target === 'viMeaning' ? 'selected' : ''}>Nối với: Nghĩa tiếng Việt</option>
-              <option value="enDefinition" ${target === 'enDefinition' ? 'selected' : ''}>Nối với: English Definition</option>
-            </select>
-          ` : '<strong style="font-size:14px;">Ghép từ tiếng Anh – Nghĩa Việt</strong>'}
-          <select class="select" id="matchSizeSelect" style="width:auto;min-height:38px;font-size:13.5px;">
-            <option value="4" ${state.practice.matchSize === 4 ? 'selected' : ''}>4 cặp</option>
-            <option value="5" ${state.practice.matchSize === 5 ? 'selected' : ''}>5 cặp</option>
-            <option value="6" ${state.practice.matchSize === 6 ? 'selected' : ''}>6 cặp</option>
-            <option value="8" ${state.practice.matchSize === 8 ? 'selected' : ''}>8 cặp</option>
-          </select>
-        </div>
-      `;
-
-      if (state.practice.matchPairs.length < 2) {
-        stage.innerHTML = controlsHtml + `<div class="glass-card empty-state">
-          <h4>Cần ít nhất 2 từ có đầy đủ trường "${target === 'ipa' ? 'IPA' : target === 'enDefinition' ? 'English Definition' : 'Nghĩa tiếng Việt'}"</h4>
-          <p>Hãy bổ sung thêm từ vựng hoặc chọn mục nối khác.</p>
-        </div>`;
-        bindMatchControls();
-        return;
-      }
-
-      const done = state.practice.matchMatchedIds.size === state.practice.matchPairs.length;
-      if (done) {
-        const acc = state.practice.matchAttempts ? Math.round((state.practice.matchCorrect / state.practice.matchAttempts) * 100) : 100;
-        stage.innerHTML = controlsHtml + `<div class="glass-card empty-state">
-          <h4>Tuyệt vời! Bạn đã ghép đúng tất cả ${state.practice.matchPairs.length} cặp</h4>
-          <p>Độ chính xác: <strong>${acc}%</strong> (${state.practice.matchCorrect}/${state.practice.matchAttempts} lượt thử). Kết quả đã lưu vào thống kê.</p>
-          <button class="btn btn-sm btn-primary" id="btnMatchNewRound">Chơi lượt mới</button>
-        </div>`;
-        bindMatchControls();
-        document.getElementById('btnMatchNewRound')?.addEventListener('click', () => startPracticeMode(state.practiceMode));
-        return;
-      }
-
-      const getRightLabel = (w) => target === 'ipa' ? w.ipa : target === 'enDefinition' ? w.enDefinition : w.viMeaning;
-
-      stage.innerHTML = controlsHtml + `
-        <div class="small muted" style="margin-bottom:8px;">Đã ghép: ${state.practice.matchMatchedIds.size} / ${state.practice.matchPairs.length} • Lượt thử: ${state.practice.matchAttempts}</div>
-        <div class="match-columns">
-          <div>
-            ${state.practice.matchLeftOrder.map(w => `
-              <button class="match-tile ${state.practice.matchMatchedIds.has(w.id) ? 'matched' : ''} ${state.practice.matchLeft === w.id ? 'selected' : ''}" data-match-left="${escapeHtml(w.id)}">
-                ${escapeHtml(w.word)}
-              </button>
-            `).join('')}
-          </div>
-          <div>
-            ${state.practice.matchRightOrder.map(w => `
-              <button class="match-tile ${state.practice.matchMatchedIds.has(w.id) ? 'matched' : ''} ${state.practice.matchRight === w.id ? 'selected' : ''}" data-match-right="${escapeHtml(w.id)}">
-                ${escapeHtml(getRightLabel(w))}
-              </button>
-            `).join('')}
-          </div>
-        </div>
-      `;
-
-      bindMatchControls();
-
-      stage.querySelectorAll('[data-match-left]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.practice.matchLeft = btn.dataset.matchLeft;
-          checkMatchPair();
-        });
-      });
-      stage.querySelectorAll('[data-match-right]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.practice.matchRight = btn.dataset.matchRight;
-          checkMatchPair();
-        });
-      });
-    }
-
-    function bindMatchControls() {
-      document.getElementById('wmTargetSelect')?.addEventListener('change', (e) => {
-        state.practice.wmTarget = e.target.value;
-        startPracticeMode('wordmatch');
-      });
-      document.getElementById('matchSizeSelect')?.addEventListener('change', (e) => {
-        state.practice.matchSize = Number(e.target.value);
-        startPracticeMode(state.practiceMode);
-      });
-    }
-
-    async function checkMatchPair() {
-      const L = state.practice.matchLeft;
-      const R = state.practice.matchRight;
-      if (!L || !R) { renderMatching(); return; }
-
-      state.practice.matchAttempts += 1;
-      if (L === R) {
-        state.practice.matchCorrect += 1;
-        state.practice.matchMatchedIds.add(L);
-        state.practice.matchLeft = null;
-        state.practice.matchRight = null;
-        if (state.practice.matchMatchedIds.size === state.practice.matchPairs.length) {
-          await DB.add('studySessions', {
-            mode: state.practiceMode,
-            total: state.practice.matchAttempts,
-            correct: state.practice.matchCorrect,
-            timestamp: new Date().toISOString(),
-            dateKey: todayKey()
-          });
-          await loadAllData();
-        }
-        renderMatching();
-      } else {
-        const lBtn = document.querySelector(`[data-match-left="${CSS.escape(L)}"]`);
-        const rBtn = document.querySelector(`[data-match-right="${CSS.escape(R)}"]`);
-        lBtn?.classList.add('wrong');
-        rBtn?.classList.add('wrong');
-        setTimeout(() => {
-          state.practice.matchLeft = null;
-          state.practice.matchRight = null;
-          renderMatching();
-        }, 420);
-      }
-    }
-
-    // 12D. Fill in the Blank
-    function initFillBlank(pool) {
-      const withExample = pool.filter(w => w.enExample && w.enExample.trim().length > 0);
-      state.practice.fillQueue = shuffle(withExample);
-      state.practice.fillIndex = 0;
-      state.practice.fillScore = 0;
-      state.practice.fillAnswered = false;
-      renderFillBlank();
-    }
-
-    function renderFillBlank() {
-      const stage = document.getElementById('practiceStage');
+    // 12C. Fill in the Blank Session
+    function renderFillSession() {
+      const root = document.getElementById('practiceRoot');
       const q = state.practice.fillQueue;
-      if (q.length === 0) {
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Chưa có từ nào có câu ví dụ tiếng Anh</h4>
-          <p>Chế độ Fill in the Blank cần trường "Câu ví dụ tiếng Anh" (Example) để tạo chỗ trống.</p>
-        </div>`;
-        return;
-      }
-
       if (state.practice.fillIndex >= q.length) {
-        const pct = Math.round((state.practice.fillScore / q.length) * 100);
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Hoàn thành Fill in the Blank!</h4>
-          <p>Kết quả: <strong>${state.practice.fillScore} / ${q.length}</strong> (${pct}%).</p>
-          <button class="btn btn-sm btn-primary" id="btnFillAgain">Luyện tập lại</button>
-        </div>`;
-        document.getElementById('btnFillAgain')?.addEventListener('click', () => startPracticeMode('fill'));
+        finishPracticeSession();
         return;
       }
 
@@ -4254,14 +5825,13 @@
         ? item.enExample.replace(regex, '________')
         : `${item.enExample} (Từ cần điền: ________)`;
 
-      stage.innerHTML = `
-        <div class="glass-card">
-          <div class="small muted">Câu ${state.practice.fillIndex + 1} / ${q.length} • Điểm: ${state.practice.fillScore}</div>
-          <p style="font-size:16px;font-weight:600;line-height:1.55;margin:12px 0;">${escapeHtml(masked)}</p>
+      root.innerHTML = renderSessionHeader(state.practice.fillIndex + 1, q.length) + `
+        <div class="glass-card" id="fillCardEl">
+          <p style="font-size:16.5px;font-weight:600;line-height:1.58;margin:4px 0 12px;">${escapeHtml(masked)}</p>
           <div class="small muted" style="margin-bottom:12px;">Gợi ý nghĩa: <strong>${escapeHtml(item.viMeaning)}</strong></div>
           <form id="fillForm">
             <div class="field">
-              <input type="text" id="fillInput" class="input" placeholder="Nhập từ tiếng Anh còn thiếu..." autocomplete="off" ${state.practice.fillAnswered ? 'disabled' : ''} />
+              <input type="text" id="fillInput" class="input" placeholder="Nhập từ tiếng Anh còn thiếu..." autocomplete="off" autocapitalize="none" ${state.practice.fillAnswered ? 'disabled' : ''} />
             </div>
             <div class="btn-row">
               ${!state.practice.fillAnswered ? '<button type="submit" class="btn btn-primary">Kiểm tra</button>' : '<button type="button" class="btn btn-primary" id="btnFillNext">Câu tiếp theo</button>'}
@@ -4272,32 +5842,32 @@
         </div>
       `;
 
+      document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
       document.getElementById('btnFillSpeak')?.addEventListener('click', () => speakText(item.enExample));
       document.getElementById('fillForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         if (state.practice.fillAnswered) return;
         const ans = normalizeWord(document.getElementById('fillInput').value);
-        const ok = ans === item.wordLower;
+        const ok = ans === normalizeWord(item.word);
         state.practice.fillAnswered = true;
-        if (ok) state.practice.fillScore += 1;
-        await DB.add('reviewHistory', {
-          vocabId: item.id, quality: ok ? 4 : 1, correct: ok, mode: 'fill',
-          timestamp: new Date().toISOString(), dateKey: todayKey()
+        document.getElementById('fillInput').disabled = true;
+        document.getElementById('fillCardEl')?.classList.add(ok ? 'fb-correct-pulse' : 'fb-wrong-pulse');
+
+        await recordAnswerResult({
+          word: item,
+          qKey: `fill-${state.practice.fillIndex}-${item.id}`,
+          qType: 'fill',
+          quality: ok ? 4 : 1,
+          correct: ok,
+          isSrs: state.practice.isSrsSession
         });
-        if (state.practice.fillIndex === q.length - 1) {
-          await DB.add('studySessions', {
-            mode: 'fill', total: q.length, correct: state.practice.fillScore,
-            timestamp: new Date().toISOString(), dateKey: todayKey()
-          });
-          await loadAllData();
-        }
-        const fb = document.getElementById('fillFeedback');
-        fb.innerHTML = `
-          <div class="notice-banner ${ok ? 'info' : ''}" style="${ok ? '' : 'background:var(--status-red-bg);color:var(--status-red);'}">
+
+        document.getElementById('fillFeedback').innerHTML = `
+          <div class="notice-banner ${ok ? 'info' : ''}" style="${ok ? 'background:var(--status-green-bg);color:var(--status-green);' : 'background:var(--status-red-bg);color:var(--status-red);'}">
             <div>
-              <strong>${ok ? 'Chính xác!' : `Chưa đúng. Đáp án: ${escapeHtml(item.word)}`}</strong>
-              <div class="small mt-8">${escapeHtml(item.ipa || '')} — ${escapeHtml(item.viMeaning)}</div>
-              ${item.viExample ? `<div class="small">${escapeHtml(item.viExample)}</div>` : ''}
+              <strong>${ok ? '✓ Chính xác!' : `✕ Chưa đúng. Đáp án: ${escapeHtml(item.word)}`}</strong>
+              <div class="small mt-8" style="color:var(--text-primary);">${escapeHtml(item.ipa || '')} — ${escapeHtml(item.viMeaning)}</div>
+              ${item.viExample ? `<div class="small muted">${escapeHtml(item.viExample)}</div>` : ''}
             </div>
           </div>
         `;
@@ -4307,40 +5877,18 @@
           document.getElementById('btnFillNext').addEventListener('click', () => {
             state.practice.fillIndex += 1;
             state.practice.fillAnswered = false;
-            renderFillBlank();
+            renderFillSession();
           });
         }
       });
     }
 
-    // 12E. Multiple Choice (4 choices)
-    function initMcq(pool) {
-      state.practice.mcqQueue = shuffle(pool);
-      state.practice.mcqIndex = 0;
-      state.practice.mcqScore = 0;
-      state.practice.mcqAnswered = false;
-      renderMcq();
-    }
-
-    function renderMcq() {
-      const stage = document.getElementById('practiceStage');
+    // 12D. Multiple Choice Session
+    function renderMcqSession() {
+      const root = document.getElementById('practiceRoot');
       const q = state.practice.mcqQueue;
-      if (state.vocabulary.length < 4 || q.length === 0) {
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Cần ít nhất 4 từ vựng trong kho để tạo câu hỏi trắc nghiệm</h4>
-          <p>Hiện tại bạn đang có ${state.vocabulary.length} từ.</p>
-        </div>`;
-        return;
-      }
-
       if (state.practice.mcqIndex >= q.length) {
-        const pct = Math.round((state.practice.mcqScore / q.length) * 100);
-        stage.innerHTML = `<div class="glass-card empty-state">
-          <h4>Hoàn thành Trắc nghiệm!</h4>
-          <p>Điểm số: <strong>${state.practice.mcqScore} / ${q.length}</strong> (${pct}%). Kết quả đã được lưu.</p>
-          <button class="btn btn-sm btn-primary" id="btnMcqAgain">Làm bài mới</button>
-        </div>`;
-        document.getElementById('btnMcqAgain')?.addEventListener('click', () => startPracticeMode('mcq'));
+        finishPracticeSession();
         return;
       }
 
@@ -4348,49 +5896,54 @@
       const distractors = shuffle(state.vocabulary.filter(v => v.id !== item.id && v.viMeaning !== item.viMeaning)).slice(0, 3);
       const options = shuffle([item, ...distractors]);
 
-      stage.innerHTML = `
-        <div class="glass-card">
-          <div class="small muted">Câu ${state.practice.mcqIndex + 1} / ${q.length} • Đúng: ${state.practice.mcqScore}</div>
-          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:12px 0;">
+      root.innerHTML = renderSessionHeader(state.practice.mcqIndex + 1, q.length) + `
+        <div class="glass-card" id="mcqCardEl">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 14px;">
             <div>
-              <div style="font-size:23px;font-weight:800;">${escapeHtml(item.word)}</div>
+              <div style="font-size:24px;font-weight:800;">${escapeHtml(item.word)}</div>
               ${item.ipa ? `<div class="vocab-ipa">${escapeHtml(item.ipa)}</div>` : ''}
             </div>
-            <button class="icon-btn" id="btnMcqSpeak" title="Phát âm">🔊</button>
+            <button type="button" class="icon-btn" id="btnMcqSpeak" aria-label="Phát âm">🔊</button>
           </div>
           <div id="mcqOptions">
             ${options.map(opt => `
-              <button class="choice-btn" data-opt-id="${escapeHtml(opt.id)}">${escapeHtml(opt.viMeaning)}</button>
+              <button type="button" class="choice-btn" data-opt-id="${escapeHtml(opt.id)}">${escapeHtml(opt.viMeaning)}</button>
             `).join('')}
           </div>
+          <div id="mcqFeedback" class="mt-8"></div>
           <div id="mcqNextWrap" class="mt-12 hidden">
-            <button class="btn btn-primary btn-block" id="btnMcqNext">Câu tiếp theo</button>
+            <button type="button" class="btn btn-primary btn-block" id="btnMcqNext">Câu tiếp theo</button>
           </div>
         </div>
       `;
 
+      document.getElementById('btnSessionExit')?.addEventListener('click', exitPracticeSession);
       document.getElementById('btnMcqSpeak')?.addEventListener('click', () => speakText(item.word));
-      stage.querySelectorAll('[data-opt-id]').forEach(btn => {
+      root.querySelectorAll('[data-opt-id]').forEach(btn => {
         btn.addEventListener('click', async () => {
           if (state.practice.mcqAnswered) return;
           state.practice.mcqAnswered = true;
           const ok = btn.dataset.optId === item.id;
-          if (ok) state.practice.mcqScore += 1;
-          stage.querySelectorAll('[data-opt-id]').forEach(b => {
+          document.getElementById('mcqCardEl')?.classList.add(ok ? 'fb-correct-pulse' : 'fb-wrong-pulse');
+
+          root.querySelectorAll('[data-opt-id]').forEach(b => {
+            b.disabled = true;
             if (b.dataset.optId === item.id) b.classList.add('correct');
             else if (b === btn) b.classList.add('wrong');
           });
-          await DB.add('reviewHistory', {
-            vocabId: item.id, quality: ok ? 4 : 1, correct: ok, mode: 'mcq',
-            timestamp: new Date().toISOString(), dateKey: todayKey()
+
+          await recordAnswerResult({
+            word: item,
+            qKey: `mcq-${state.practice.mcqIndex}-${item.id}`,
+            qType: 'mcq',
+            quality: ok ? 4 : 1,
+            correct: ok,
+            isSrs: state.practice.isSrsSession
           });
-          if (state.practice.mcqIndex === q.length - 1) {
-            await DB.add('studySessions', {
-              mode: 'mcq', total: q.length, correct: state.practice.mcqScore,
-              timestamp: new Date().toISOString(), dateKey: todayKey()
-            });
-            await loadAllData();
-          }
+
+          document.getElementById('mcqFeedback').innerHTML = ok
+            ? `<div class="small" style="color:var(--status-green);font-weight:700;">✓ Chính xác!</div>`
+            : `<div class="small" style="color:var(--status-red);font-weight:700;">✕ Đáp án đúng: ${escapeHtml(item.viMeaning)}</div>`;
           document.getElementById('mcqNextWrap').classList.remove('hidden');
         });
       });
@@ -4398,7 +5951,94 @@
       document.getElementById('btnMcqNext')?.addEventListener('click', () => {
         state.practice.mcqIndex += 1;
         state.practice.mcqAnswered = false;
-        renderMcq();
+        renderMcqSession();
+      });
+    }
+
+    // --- SCREEN 3: PRACTICE COMPLETION / RESULT ---
+    function renderPracticeResult() {
+      const root = document.getElementById('practiceRoot');
+      const r = state.practice.lastResult;
+      if (!r) { state.practice.screen = 'selection'; renderPracticeSelection(); return; }
+
+      const breakdownEntries = Object.entries(r.typeStats || {}).filter(([, st]) => st && st.total > 0);
+
+      root.innerHTML = `
+        <div class="glass-card" style="text-align:center;">
+          <div style="font-size:38px;margin-bottom:6px;">🎉</div>
+          <h2 class="section-title" style="font-size:20px;">Hoàn thành buổi học!</h2>
+          <p class="section-sub">${r.isSrsSession ? 'Kết quả &amp; lịch Smart SRS đã được cập nhật vào IndexedDB' : 'Kết quả luyện tập đã được lưu vào lịch sử học tập'}</p>
+
+          <div class="stats-grid cols-3 mt-12" style="text-align:left;">
+            <div class="stat-tile"><div class="stat-label">Tổng số câu</div><div class="stat-value">${r.totalWords}</div></div>
+            <div class="stat-tile"><div class="stat-label">Trả lời đúng</div><div class="stat-value green">${r.correct}</div></div>
+            <div class="stat-tile"><div class="stat-label">Chưa đúng</div><div class="stat-value red">${r.incorrect}</div></div>
+            <div class="stat-tile"><div class="stat-label">Accuracy</div><div class="stat-value accent">${r.accuracy}%</div></div>
+            <div class="stat-tile"><div class="stat-label">Thời gian</div><div class="stat-value" style="font-size:16px;">${escapeHtml(r.durationLabel)}</div></div>
+            <div class="stat-tile"><div class="stat-label">Cập nhật SRS</div><div class="stat-value accent">${r.srsUpdated}</div></div>
+          </div>
+
+          ${breakdownEntries.length > 0 ? `
+            <div class="mt-12" style="text-align:left;">
+              <strong style="font-size:14px;">Phân tích theo dạng bài</strong>
+              <div class="breakdown-list">
+                ${breakdownEntries.map(([tKey, st]) => {
+                  const meta = MIXED_TYPE_META[tKey] || { icon: '📘', label: tKey };
+                  const acc = Math.round((st.correct / st.total) * 100);
+                  return `
+                    <div class="breakdown-row">
+                      <div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px;">
+                        <span><strong>${meta.icon} ${escapeHtml(meta.label)}</strong></span>
+                        <span>${st.correct}/${st.total} (${acc}%)</span>
+                      </div>
+                      <div class="progress-track" style="height:6px;">
+                        <div class="progress-fill" style="width:${acc}%;"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          ${r.wrongWords.length > 0 ? `
+            <div class="mt-12" style="text-align:left;">
+              <strong style="font-size:14px;color:var(--status-red);">Các từ trả lời sai / cần ôn thêm (${r.wrongWords.length})</strong>
+              <div class="breakdown-list">
+                ${r.wrongWords.map(w => `
+                  <div class="wrong-word-item">
+                    <div style="min-width:0;">
+                      <div style="font-weight:750;font-size:14.5px;">${escapeHtml(w.word)} ${w.ipa ? `<span class="vocab-ipa" style="font-weight:500;">${escapeHtml(w.ipa)}</span>` : ''}</div>
+                      <div class="small muted">${escapeHtml(w.viMeaning)}</div>
+                    </div>
+                    <button type="button" class="icon-btn sm" data-res-speak="${escapeHtml(w.word)}" aria-label="Phát âm">🔊</button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+
+          <div class="btn-row mt-12" style="justify-content:center;">
+            <button type="button" class="btn btn-primary" id="btnResultAgain">Practice Again</button>
+            ${r.wrongWords.length > 0 ? `<button type="button" class="btn btn-soft" id="btnResultReviewWrong">Review Incorrect Answers (${r.wrongWords.length})</button>` : ''}
+            <button type="button" class="btn btn-ghost" id="btnResultDashboard">Back to Dashboard</button>
+            <button type="button" class="btn btn-ghost" id="btnResultBack">Back to Practice</button>
+          </div>
+        </div>
+      `;
+
+      root.querySelectorAll('[data-res-speak]').forEach(btn => {
+        btn.addEventListener('click', () => speakText(btn.dataset.resSpeak));
+      });
+      document.getElementById('btnResultAgain')?.addEventListener('click', () => startPracticeSession(null, { isSrsSession: r.isSrsSession, sessionLabel: r.sessionLabel }));
+      document.getElementById('btnResultReviewWrong')?.addEventListener('click', () => startPracticeSession(r.wrongWords, { isSrsSession: r.isSrsSession, sessionLabel: 'Ôn lại câu sai' }));
+      document.getElementById('btnResultDashboard')?.addEventListener('click', () => {
+        state.practice.screen = 'selection';
+        switchNav('home');
+      });
+      document.getElementById('btnResultBack')?.addEventListener('click', () => {
+        state.practice.screen = 'selection';
+        renderPracticeSelection();
       });
     }
 
@@ -5023,7 +6663,14 @@
       document.getElementById('stVocabFromPubMed').textContent = fromPubMed;
       document.getElementById('stTotalReviews').textContent = totalReviews;
       document.getElementById('stCorrectRate').textContent = `${rate}%`;
-      document.getElementById('stStreak').textContent = `${computeStreak()} ngày`;
+      const streakInfo = computeStreakStats();
+      document.getElementById('stStreak').textContent = `${streakInfo.currentStreak} ngày`;
+      const elLong = document.getElementById('stLongestStreak');
+      if (elLong) elLong.textContent = `${streakInfo.longestStreak} ngày`;
+      const elDays = document.getElementById('stTotalDays');
+      if (elDays) elDays.textContent = `${streakInfo.totalLearningDays} ngày`;
+      const elLast = document.getElementById('stLastStudyDate');
+      if (elLast) elLast.textContent = formatDateKeyVN(streakInfo.lastStudyDate);
 
       document.getElementById('stArtRetrieved').textContent = state.articles.length;
       document.getElementById('stArtRead').textContent = state.articles.filter(a => a.readAt).length;
@@ -5097,7 +6744,7 @@
 
       if (nav === 'home') renderHome();
       if (nav === 'vocabulary') { renderVocabularyList(); renderDecksGrid(); }
-      if (nav === 'practice') startPracticeMode(state.practiceMode);
+      if (nav === 'practice') renderPracticeRoot();
       if (nav === 'pubmed') renderPubMedViews();
       if (nav === 'statistics') renderStatistics();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -5125,7 +6772,13 @@
       document.getElementById('setTheme').value = state.settings.theme || 'system';
       document.getElementById('setAccent').value = state.settings.accent || 'en-US';
       populateVoiceSelect();
-      document.getElementById('setDailyGoal').value = state.settings.dailyGoal || 10;
+      document.getElementById('setDailyNewGoal').value = state.settings.dailyNewWordsGoal || 5;
+      document.getElementById('setDailyReviewGoal').value = state.settings.dailyReviewGoal || state.settings.dailyGoal || 15;
+      const soundOn = state.settings.soundEffectsEnabled !== false;
+      const soundVol = Number(state.settings.soundEffectsVolume ?? 65);
+      document.getElementById('setSoundEnabled').checked = soundOn;
+      document.getElementById('setSoundVolume').value = soundVol;
+      document.getElementById('setSoundVolumeVal').textContent = `${soundVol}%`;
       document.getElementById('setDefaultDeck').value = state.settings.defaultDeckId || (state.decks[0]?.id || '');
       openModal('settingsModal');
     }
@@ -5134,14 +6787,24 @@
       const theme = document.getElementById('setTheme').value;
       const accent = document.getElementById('setAccent').value;
       const voiceName = document.getElementById('setVoiceName').value;
-      const dailyGoal = Math.max(1, Number(document.getElementById('setDailyGoal').value) || 10);
+      const dailyNewWordsGoal = Math.max(1, Number(document.getElementById('setDailyNewGoal').value) || 5);
+      const dailyReviewGoal = Math.max(1, Number(document.getElementById('setDailyReviewGoal').value) || 15);
+      const soundEffectsEnabled = document.getElementById('setSoundEnabled').checked;
+      const soundEffectsVolume = Math.max(0, Math.min(100, Number(document.getElementById('setSoundVolume').value)));
       const defaultDeckId = document.getElementById('setDefaultDeck').value;
 
       await saveSetting('theme', theme);
       await saveSetting('accent', accent);
       await saveSetting('voiceName', voiceName);
-      await saveSetting('dailyGoal', dailyGoal);
+      await saveSetting('dailyNewWordsGoal', dailyNewWordsGoal);
+      await saveSetting('dailyReviewGoal', dailyReviewGoal);
+      await saveSetting('dailyGoal', dailyReviewGoal);
+      await saveSetting('soundEffectsEnabled', soundEffectsEnabled);
+      await saveSetting('soundEffectsVolume', soundEffectsVolume);
       await saveSetting('defaultDeckId', defaultDeckId);
+
+      safeLS.set('medeng_sound_enabled', soundEffectsEnabled ? '1' : '0');
+      safeLS.set('medeng_sound_volume', String(soundEffectsVolume));
 
       applyTheme(theme);
       renderHome();
@@ -5509,30 +7172,9 @@ Output JSON schema:
     }
 
     function renderPracticeDeckBanner() {
-      const banner = document.getElementById('practiceDeckBanner');
-      if (!banner) return;
-      const deckId = document.getElementById('practiceDeckSelect')?.value;
-      if (!deckId || deckId === 'all') {
-        banner.classList.add('hidden');
-        return;
+      if (state.currentNav === 'practice' && state.practice.screen === 'selection') {
+        renderPracticeSelection();
       }
-      const deck = state.decks.find(d => d.id === deckId);
-      if (!deck) { banner.classList.add('hidden'); return; }
-      const st = getDeckThemeStyle(deck);
-      const count = getVocabIdsForDeck(deck.id).size;
-      banner.classList.remove('hidden');
-      banner.setAttribute('style', st.cardStyle);
-      banner.innerHTML = `
-        <div style="display:flex;align-items:center;gap:10px;">
-          <div class="deck-icon-badge" style="background:${st.iconBg};color:${st.titleColor};">${escapeHtml(deck.icon || '📘')}</div>
-          <div>
-            <div style="font-weight:750;font-size:14.5px;color:${st.titleColor};">${escapeHtml(deck.name)}</div>
-            <div class="small muted">${count} từ trong bộ thẻ này</div>
-          </div>
-        </div>
-        <button type="button" class="btn btn-sm btn-ghost" id="btnPracticeEditDeckColor">🎨 Màu</button>
-      `;
-      document.getElementById('btnPracticeEditDeckColor')?.addEventListener('click', () => openDeckAppearanceModal(deck.id));
     }
 
     // --- D. ARTICLE LIBRARY FOLDER MANAGEMENT ---
@@ -5767,12 +7409,71 @@ Output JSON schema:
       document.getElementById('btnQuickAdd').addEventListener('click', () => openVocabModal());
       document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
 
-      // Home actions
-      document.getElementById('btnHomeStartReview').addEventListener('click', () => {
-        document.getElementById('practiceQueueSelect').value = 'daily';
+      // Home Dashboard 3-Pillar actions
+      document.getElementById('dashLearnDeck')?.addEventListener('change', renderHome);
+      document.getElementById('dashTestDeck')?.addEventListener('change', renderHome);
+
+      document.getElementById('btnDashStartLearning')?.addEventListener('click', () => {
+        const deckId = document.getElementById('dashLearnDeck')?.value || 'all';
+        const deckSet = deckId !== 'all' ? getVocabIdsForDeck(deckId) : null;
+        const newWords = state.vocabulary.filter(v => v.status === 'new' && (!deckSet || deckSet.has(v.id)));
+        if (newWords.length === 0) {
+          toast('Không còn từ mới chưa học trong Deck này.', 'warn');
+          return;
+        }
+        const prog = getTodayGoalProgress();
+        const batchSize = Math.max(1, (prog.newGoal - prog.newDone) > 0 ? (prog.newGoal - prog.newDone) : prog.newGoal);
+        const selectedBatch = newWords.slice(0, batchSize);
+        state.practice.selectedDeckIds = deckId === 'all' ? ['all'] : [deckId];
+        state.practice.selectedMode = 'flashcard';
         switchNav('practice');
-        startPracticeMode('flashcard');
+        startPracticeSession(selectedBatch, {
+          mode: 'flashcard',
+          isSrsSession: true,
+          sessionLabel: `🌱 Học từ mới (${selectedBatch.length} từ)`
+        });
       });
+
+      document.querySelectorAll('[data-dash-rev-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.dashReviewMode = btn.dataset.dashRevMode;
+          renderHome();
+        });
+      });
+
+      document.getElementById('btnHomeStartReview').addEventListener('click', () => {
+        const smartPool = getSmartSrsReviewPool();
+        if (smartPool.length === 0) {
+          toast('Hiện chưa có từ đến hạn ôn tập.', 'warn');
+          return;
+        }
+        state.practice.selectedDeckIds = ['all'];
+        const useMixed = state.dashReviewMode === 'mixed';
+        state.practice.selectedMode = useMixed ? 'mixed' : 'srs';
+        switchNav('practice');
+        startPracticeSession(smartPool, {
+          mode: useMixed ? 'mixed' : 'srs',
+          isSrsSession: true,
+          questionCount: Math.min(smartPool.length, state.settings.dailyReviewGoal || 15),
+          sessionLabel: useMixed ? '🧠 Smart SRS (Mixed)' : '🧠 Smart SRS (Flashcard)'
+        });
+      });
+
+      document.getElementById('btnDashStartMixed')?.addEventListener('click', () => {
+        const deckId = document.getElementById('dashTestDeck')?.value || 'all';
+        const qCount = Number(document.getElementById('dashTestCount')?.value ?? 20);
+        state.practice.selectedDeckIds = deckId === 'all' ? ['all'] : [deckId];
+        state.practice.selectedMode = 'mixed';
+        state.practice.mixedQuestionCount = qCount;
+        switchNav('practice');
+        startPracticeSession(null, {
+          mode: 'mixed',
+          isSrsSession: false,
+          questionCount: qCount,
+          sessionLabel: '🎯 Test Yourself (Random Mixed)'
+        });
+      });
+
       document.getElementById('btnHomeGoPubMed').addEventListener('click', () => switchNav('pubmed'));
       document.getElementById('btnHomeSeeAllPubMed').addEventListener('click', () => switchNav('pubmed'));
       document.getElementById('btnHomeAddVocab').addEventListener('click', () => openVocabModal());
@@ -5788,6 +7489,12 @@ Output JSON schema:
       });
       document.getElementById('btnAddVocab').addEventListener('click', () => openVocabModal());
       document.getElementById('vocabSearch').addEventListener('input', renderVocabularyList);
+      document.getElementById('vocabSort').addEventListener('change', async (e) => {
+        const val = e.target.value;
+        safeLS.set('medeng_vocab_sort', val);
+        await saveSetting('vocabSort', val);
+        renderVocabularyList();
+      });
       document.getElementById('vocabFilterDeck').addEventListener('change', renderVocabularyList);
       document.getElementById('vocabFilterStatus').addEventListener('change', renderVocabularyList);
       document.getElementById('vocabFilterSpecialty').addEventListener('change', renderVocabularyList);
@@ -5819,12 +7526,7 @@ Output JSON schema:
       document.getElementById('btnBackupJson').addEventListener('click', backupJson);
       document.getElementById('jsonRestoreInput').addEventListener('change', restoreJson);
 
-      // Practice
-      document.querySelectorAll('#practiceModeTabs .seg-btn').forEach(b => {
-        b.addEventListener('click', () => startPracticeMode(b.dataset.practiceMode));
-      });
-      document.getElementById('practiceDeckSelect').addEventListener('change', () => startPracticeMode(state.practiceMode));
-      document.getElementById('practiceQueueSelect').addEventListener('change', () => startPracticeMode(state.practiceMode));
+      // Practice (events bound dynamically per decoupled screen inside renderPracticeRoot)
 
       // PubMed
       document.querySelectorAll('[data-pubmed-sub]').forEach(b => {
@@ -5847,6 +7549,17 @@ Output JSON schema:
 
       // Settings Modal
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettingsFromModal);
+      document.getElementById('setSoundVolume')?.addEventListener('input', (e) => {
+        document.getElementById('setSoundVolumeVal').textContent = `${e.target.value}%`;
+      });
+      document.getElementById('btnPreviewCorrectSound')?.addEventListener('click', () => {
+        const vol = Number(document.getElementById('setSoundVolume')?.value ?? 65);
+        SoundFX.playCorrect(true, vol);
+      });
+      document.getElementById('btnPreviewIncorrectSound')?.addEventListener('click', () => {
+        const vol = Number(document.getElementById('setSoundVolume')?.value ?? 65);
+        SoundFX.playIncorrect(true, vol);
+      });
       document.getElementById('btnTestVoice').addEventListener('click', () => {
         state.settings.accent = document.getElementById('setAccent').value;
         state.settings.voiceName = document.getElementById('setVoiceName').value;
