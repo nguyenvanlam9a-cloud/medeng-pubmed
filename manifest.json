@@ -1,0 +1,26 @@
+{
+  "name": "Medical English & PubMed Reader",
+  "short_name": "MedEng PubMed",
+  "description": "Ứng dụng học tiếng Anh y khoa chuyên ngành Ngoại Lồng ngực & Ngoại Mạch máu tích hợp đọc bài báo PubMed và hệ thống lặp lại ngắt quãng SM-2.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#eff8f2",
+  "theme_color": "#1d6b47",
+  "lang": "vi",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2356b881'/%3E%3Cstop offset='100%25' stop-color='%231f6f4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='192' height='192' rx='42' fill='url(%23g)'/%3E%3Cpath d='M84 44h24v40h40v24h-40v40H84v-40H44V84h40z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2356b881'/%3E%3Cstop offset='100%25' stop-color='%231f6f4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23g)'/%3E%3Cpath d='M224 116h64v108h108v64H288v108h-64V288H116v-64h108z' fill='%23ffffff'/%3E%3C/svg%3E",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
