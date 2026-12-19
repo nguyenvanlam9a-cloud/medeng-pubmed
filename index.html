@@ -10,76 +10,112 @@
   <meta name="apple-mobile-web-app-title" content="MedEng PubMed" />
   <title>Medical English &amp; PubMed Reader</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2356b881'/%3E%3Cstop offset='100%25' stop-color='%231f6f4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Cpath d='M56 30h16v26h26v16H72v26H56V72H30V56h26z' fill='%23ffffff' opacity='0.95'/%3E%3C/svg%3E" />
-  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2362c38d'/%3E%3Cstop offset='100%25' stop-color='%231f6f4a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='180' height='180' rx='40' fill='url(%23g)'/%3E%3Cpath d='M78 42h24v36h36v24h-36v36H78v-36H42V78h36z' fill='%23ffffff'/%3E%3C/svg%3E" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http://www.w3.org/2000/svg'%20viewBox%3D'0%200%20128%20128'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'bg'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%237AA488'/%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23436750'/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D'shine'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0.6'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0.26'/%3E%3Cstop%20offset%3D'55%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0.04'/%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'28'%20fill%3D'url(%23bg)'/%3E%3Cpath%20d%3D'M0%200h128v58C96%2076%2032%2076%200%2054z'%20fill%3D'url(%23shine)'%20clip-path%3D'inset(0%20round%2028px)'/%3E%3Cg%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-width%3D'6.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M36%2028h-4c-4%200-7%203-7%208v10c0%2012%209%2021%2021%2021s21-9%2021-21V36c0-5-3-8-7-8h-4'/%3E%3Ccircle%20cx%3D'37'%20cy%3D'28'%20r%3D'2.5'%20fill%3D'%23ffffff'/%3E%3Ccircle%20cx%3D'55'%20cy%3D'28'%20r%3D'2.5'%20fill%3D'%23ffffff'/%3E%3Cpath%20d%3D'M46%2067v14c0%2013%209%2021%2020%2021s20-8%2020-21V63c0-9%206-15%2013-15s12%206%2012%2015v14'/%3E%3Ccircle%20cx%3D'111'%20cy%3D'87'%20r%3D'10'%20fill%3D'rgba(255,255,255,0.16)'/%3E%3Ccircle%20cx%3D'111'%20cy%3D'87'%20r%3D'3.2'%20fill%3D'%23ffffff'%20stroke%3D'none'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http://www.w3.org/2000/svg'%20viewBox%3D'0%200%20128%20128'%3E%3Cdefs%3E%3ClinearGradient%20id%3D'bg'%20x1%3D'0'%20y1%3D'0'%20x2%3D'1'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%237AA488'/%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23436750'/%3E%3C/linearGradient%3E%3ClinearGradient%20id%3D'shine'%20x1%3D'0'%20y1%3D'0'%20x2%3D'0.6'%20y2%3D'1'%3E%3Cstop%20offset%3D'0%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0.26'/%3E%3Cstop%20offset%3D'55%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0.04'/%3E%3Cstop%20offset%3D'100%25'%20stop-color%3D'%23ffffff'%20stop-opacity%3D'0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect%20width%3D'128'%20height%3D'128'%20rx%3D'28'%20fill%3D'url(%23bg)'/%3E%3Cpath%20d%3D'M0%200h128v58C96%2076%2032%2076%200%2054z'%20fill%3D'url(%23shine)'%20clip-path%3D'inset(0%20round%2028px)'/%3E%3Cg%20fill%3D'none'%20stroke%3D'%23ffffff'%20stroke-width%3D'6.5'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M36%2028h-4c-4%200-7%203-7%208v10c0%2012%209%2021%2021%2021s21-9%2021-21V36c0-5-3-8-7-8h-4'/%3E%3Ccircle%20cx%3D'37'%20cy%3D'28'%20r%3D'2.5'%20fill%3D'%23ffffff'/%3E%3Ccircle%20cx%3D'55'%20cy%3D'28'%20r%3D'2.5'%20fill%3D'%23ffffff'/%3E%3Cpath%20d%3D'M46%2067v14c0%2013%209%2021%2020%2021s20-8%2020-21V63c0-9%206-15%2013-15s12%206%2012%2015v14'/%3E%3Ccircle%20cx%3D'111'%20cy%3D'87'%20r%3D'10'%20fill%3D'rgba(255,255,255,0.16)'/%3E%3Ccircle%20cx%3D'111'%20cy%3D'87'%20r%3D'3.2'%20fill%3D'%23ffffff'%20stroke%3D'none'/%3E%3C/g%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&family=Lora:wght@400;500;600;700&family=Merriweather:wght@400;700&family=Noto+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
-      --bg-base: #eff8f2;
-      --bg-grad-1: radial-gradient(circle at 12% 10%, rgba(116, 214, 159, 0.28), transparent 46%);
-      --bg-grad-2: radial-gradient(circle at 88% 18%, rgba(164, 232, 194, 0.30), transparent 50%);
-      --bg-grad-3: radial-gradient(circle at 50% 92%, rgba(92, 189, 138, 0.16), transparent 55%);
-      --glass-bg: rgba(255, 255, 255, 0.72);
-      --glass-bg-strong: rgba(255, 255, 255, 0.88);
-      --glass-border: rgba(31, 111, 74, 0.13);
-      --glass-shadow: 0 8px 28px rgba(24, 78, 52, 0.08);
-      --glass-shadow-sm: 0 4px 14px rgba(24, 78, 52, 0.06);
-      --surface-soft: rgba(232, 245, 237, 0.72);
-      --surface-ivory: #fafcf9;
-      --primary: #4ea87a;
-      --primary-soft: rgba(78, 168, 122, 0.16);
-      --accent: #1d6b47;
-      --accent-hover: #165638;
-      --text-main: #152b20;
-      --text-muted: #4b6859;
-      --text-subtle: #6f8a7b;
-      --status-green: #1f8a54;
-      --status-green-bg: rgba(31, 138, 84, 0.13);
-      --status-yellow: #a36a00;
-      --status-yellow-bg: rgba(235, 179, 52, 0.19);
-      --status-red: #c0392b;
-      --status-red-bg: rgba(220, 76, 62, 0.13);
-      --status-blue: #1e6fa8;
-      --status-blue-bg: rgba(30, 111, 168, 0.13);
-      --radius-xl: 22px;
-      --radius-lg: 16px;
-      --radius-md: 12px;
+      /* Canonical Soft Green + Liquid Glass Hybrid Tokens (Light Mode) */
+      --bg-primary: #F5F7F3;
+      --bg-secondary: #EEF2EC;
+      --surface: #FFFFFF;
+      --surface-elevated: rgba(255, 255, 255, 0.84);
+      --primary: #557C62;
+      --primary-light: #A8C3AA;
+      --primary-soft: #DCE8DC;
+      --text-primary: #29372F;
+      --text-secondary: #6F7D72;
+      --border: #E1E8E0;
+      --success: #4D8A67;
+      --warning: #C28B48;
+      --danger: #C66C6C;
+      --info: #648BA8;
+
+      /* Backward-compatible semantic aliases */
+      --bg-base: var(--bg-primary);
+      --bg-grad-1: radial-gradient(circle at 10% 8%, rgba(168, 195, 170, 0.22), transparent 46%);
+      --bg-grad-2: radial-gradient(circle at 90% 14%, rgba(220, 232, 220, 0.36), transparent 50%);
+      --bg-grad-3: radial-gradient(circle at 50% 94%, rgba(168, 195, 170, 0.14), transparent 55%);
+      --glass-bg: var(--surface);
+      --glass-bg-strong: var(--surface-elevated);
+      --glass-border: var(--border);
+      --glass-shadow: 0 2px 12px rgba(41, 55, 47, 0.05);
+      --glass-shadow-sm: 0 1px 6px rgba(41, 55, 47, 0.04);
+      --surface-soft: var(--bg-secondary);
+      --surface-ivory: #FAFCF9;
+      --accent: #3F634C;
+      --accent-hover: #32513D;
+      --text-main: var(--text-primary);
+      --text-muted: var(--text-secondary);
+      --text-subtle: #7B8A7F;
+      --status-green: var(--success);
+      --status-green-bg: rgba(77, 138, 103, 0.12);
+      --status-yellow: var(--warning);
+      --status-yellow-bg: rgba(194, 139, 72, 0.15);
+      --status-red: var(--danger);
+      --status-red-bg: rgba(198, 108, 108, 0.13);
+      --status-blue: var(--info);
+      --status-blue-bg: rgba(100, 139, 168, 0.13);
+
+      /* Unified Radius, Glass & Spacing Scale */
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 11px;
       --radius-sm: 8px;
-      --glass-blur: 16px;
+      --glass-blur: 14px;
+      --sidebar-width: 232px;
       --nav-height: 68px;
-      --header-height: 58px;
+      --header-height: 60px;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     [data-theme="dark"] {
-      --bg-base: #0d1712;
-      --bg-grad-1: radial-gradient(circle at 12% 10%, rgba(56, 152, 102, 0.20), transparent 48%);
-      --bg-grad-2: radial-gradient(circle at 88% 18%, rgba(42, 128, 86, 0.18), transparent 50%);
-      --bg-grad-3: radial-gradient(circle at 50% 92%, rgba(30, 96, 65, 0.22), transparent 55%);
-      --glass-bg: rgba(21, 36, 29, 0.74);
-      --glass-bg-strong: rgba(23, 41, 33, 0.92);
-      --glass-border: rgba(132, 224, 177, 0.15);
-      --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.38);
-      --glass-shadow-sm: 0 4px 16px rgba(0, 0, 0, 0.28);
-      --surface-soft: rgba(33, 56, 45, 0.72);
-      --surface-ivory: #16261e;
-      --primary: #59be8a;
-      --primary-soft: rgba(89, 190, 138, 0.18);
-      --accent: #7ce3ae;
-      --accent-hover: #9becc2;
-      --text-main: #edf7f1;
-      --text-muted: #a6c4b3;
-      --text-subtle: #7da08d;
-      --status-green: #6be0a2;
-      --status-green-bg: rgba(107, 224, 162, 0.16);
-      --status-yellow: #f6c967;
-      --status-yellow-bg: rgba(246, 201, 103, 0.16);
-      --status-red: #ff8a80;
-      --status-red-bg: rgba(255, 138, 128, 0.16);
-      --status-blue: #7ec4f8;
-      --status-blue-bg: rgba(126, 196, 248, 0.16);
+      /* Canonical Soft Green + Liquid Glass Hybrid Tokens (Dark Mode) */
+      --bg-primary: #151D19;
+      --bg-secondary: #1C2821;
+      --surface: #222F27;
+      --surface-elevated: rgba(38, 52, 43, 0.88);
+      --primary: #9BBDA2;
+      --primary-light: #B5D0B8;
+      --primary-soft: #344A3A;
+      --text-primary: #E8F0E9;
+      --text-secondary: #A5B3A8;
+      --border: #36443A;
+      --success: #85B998;
+      --warning: #D6AE70;
+      --danger: #D88B8B;
+      --info: #8CB4D0;
+
+      /* Backward-compatible semantic aliases */
+      --bg-base: var(--bg-primary);
+      --bg-grad-1: radial-gradient(circle at 10% 8%, rgba(85, 124, 98, 0.16), transparent 48%);
+      --bg-grad-2: radial-gradient(circle at 90% 14%, rgba(52, 74, 58, 0.24), transparent 50%);
+      --bg-grad-3: radial-gradient(circle at 50% 94%, rgba(40, 62, 48, 0.18), transparent 55%);
+      --glass-bg: var(--surface);
+      --glass-bg-strong: var(--surface-elevated);
+      --glass-border: var(--border);
+      --glass-shadow: 0 4px 18px rgba(0, 0, 0, 0.28);
+      --glass-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.22);
+      --surface-soft: var(--bg-secondary);
+      --surface-ivory: #1B2720;
+      --accent: #9BBDA2;
+      --accent-hover: #B5D0B8;
+      --text-main: var(--text-primary);
+      --text-muted: var(--text-secondary);
+      --text-subtle: #88998D;
+      --status-green: var(--success);
+      --status-green-bg: rgba(133, 185, 152, 0.16);
+      --status-yellow: var(--warning);
+      --status-yellow-bg: rgba(214, 174, 112, 0.16);
+      --status-red: var(--danger);
+      --status-red-bg: rgba(216, 139, 139, 0.16);
+      --status-blue: var(--info);
+      --status-blue-bg: rgba(140, 180, 208, 0.16);
     }
 
     * {
@@ -1924,6 +1960,419 @@
       padding-bottom: 96px;
     }
 
+
+    /* =====================================================================
+       v4.0 VISUAL REDESIGN: SOFT GREEN + LIQUID GLASS HYBRID & RESPONSIVE SHELL
+       ===================================================================== */
+    :focus-visible {
+      outline: 2px solid var(--primary);
+      outline-offset: 2px;
+    }
+
+    /* Prevent Safari iOS auto-zoom on inputs */
+    @media (max-width: 767px) {
+      input.input, select.select, textarea.textarea, textarea.trans-prompt-preview {
+        font-size: 16px;
+      }
+    }
+
+    /* Calm Hybrid Surface Discipline: crisp readable cards, glass only on chrome/modals */
+    .glass-card {
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+      transition: box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .glass-card.featured-glass {
+      background: var(--surface-elevated);
+      backdrop-filter: blur(var(--glass-blur));
+      -webkit-backdrop-filter: blur(var(--glass-blur));
+    }
+
+    @media (hover: hover) {
+      .glass-card:hover, .dash-pillar-card:hover, .quick-access-tile:hover {
+        box-shadow: 0 6px 20px rgba(41, 55, 47, 0.08);
+      }
+      [data-theme="dark"] .glass-card:hover,
+      [data-theme="dark"] .dash-pillar-card:hover,
+      [data-theme="dark"] .quick-access-tile:hover {
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34);
+      }
+    }
+
+    .brand-icon {
+      background: linear-gradient(135deg, var(--primary), var(--accent));
+      box-shadow: 0 3px 10px rgba(63, 99, 76, 0.22);
+    }
+
+    .icon-btn:not(.sm):not(.xs) {
+      min-width: 42px;
+      min-height: 42px;
+    }
+
+    .icon-btn.sm {
+      width: 34px;
+      height: 34px;
+      min-width: 34px;
+      min-height: 34px;
+    }
+
+    .icon-btn.xs {
+      width: 28px;
+      height: 28px;
+      min-width: 28px;
+      min-height: 28px;
+      padding: 0;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    /* Deck card mobile-safe polish */
+    .deck-card {
+      overflow: hidden;
+      padding: 12px;
+    }
+
+    .deck-card-top {
+      gap: 4px;
+      flex-wrap: nowrap;
+      min-width: 0;
+    }
+
+    .deck-icon-badge {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      font-size: 16px;
+    }
+
+    .deck-card-actions {
+      gap: 3px;
+      flex-shrink: 0;
+    }
+
+    .deck-card .btn-row {
+      gap: 6px;
+    }
+
+    .deck-card .btn-row .btn {
+      padding: 7px 6px;
+      font-size: 12.5px;
+      min-height: 34px;
+      white-space: nowrap;
+    }
+
+    /* PubMed Reader header compact actions & Focus toggle */
+    .article-header-actions {
+      display: flex;
+      gap: 5px;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .article-header-actions .btn-sm {
+      padding: 6px 9px;
+      font-size: 12px;
+      white-space: nowrap;
+      min-height: 32px;
+    }
+
+    #btnReaderFocusToggle.active {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    [data-theme="dark"] #btnReaderFocusToggle.active {
+      color: #132018;
+    }
+
+    #articleModal .modal-sheet {
+      position: relative;
+    }
+
+    #articleModal .modal-title {
+      font-size: 15.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .reader-back-top-fab {
+      position: absolute;
+      right: 16px;
+      bottom: 70px;
+      z-index: 25;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      color: var(--accent);
+      box-shadow: var(--glass-shadow);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .reader-back-top-fab.visible {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+
+    .font-preview-box {
+      margin-top: 6px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: var(--text-primary);
+    }
+
+    .btn {
+      border-radius: var(--radius-md);
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .stat-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .dash-pillar-card {
+      background: var(--surface);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--glass-shadow);
+    }
+
+    /* Dashboard Welcome & Quick Access Grid */
+    .welcome-kicker {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .quick-access-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .quick-access-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .quick-access-tile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 13px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-align: left;
+      box-shadow: var(--glass-shadow-sm);
+      transition: transform 0.14s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+      min-height: 58px;
+    }
+
+    .quick-access-tile:active {
+      transform: scale(0.98);
+    }
+
+    .qa-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--primary-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .qa-label {
+      font-size: 13.5px;
+      font-weight: 750;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .qa-sub {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Academic Reading Toolbar inside PubMed Article Reader */
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+    }
+
+    .reader-toolbar-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .reader-tool-btn {
+      min-height: 32px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 650;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text-primary);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .reader-tool-btn.active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+      color: var(--accent);
+    }
+
+    .article-reader-canvas {
+      transition: max-width 0.2s ease;
+      overflow-x: auto;
+    }
+
+    .article-reader-canvas.narrow-width {
+      max-width: 68ch;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .article-reader-canvas table {
+      max-width: 100%;
+      display: block;
+      overflow-x: auto;
+    }
+
+    .focus-reading-active .article-meta-collapsible {
+      display: none !important;
+    }
+
+    /* Desktop Responsive Left Sidebar Layout (>= 960px) */
+    @media (min-width: 960px) {
+      .app-shell {
+        max-width: 1180px;
+        padding-left: var(--sidebar-width);
+      }
+
+      .top-header {
+        left: var(--sidebar-width);
+        right: 0;
+        transform: none;
+        width: auto;
+        max-width: none;
+        padding: 12px 28px;
+      }
+
+      .main-content {
+        padding: calc(var(--header-height) + 22px) 28px 36px;
+        max-width: 948px;
+        margin: 0 auto;
+      }
+
+      .bottom-nav {
+        position: fixed;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        transform: none;
+        width: var(--sidebar-width);
+        max-width: var(--sidebar-width);
+        border-top: none;
+        border-right: 1px solid var(--border);
+        background: var(--surface-elevated);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+        padding: 18px 12px;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-start;
+        gap: 6px;
+        z-index: 46;
+      }
+
+      .bottom-nav::before {
+        content: 'MedEng Hub';
+        display: block;
+        font-size: 16px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--accent);
+        padding: 6px 12px 14px;
+        margin-bottom: 6px;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-item {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: 11px;
+        padding: 11px 14px;
+        min-height: 44px;
+        font-size: 14px;
+        font-weight: 650;
+        border-radius: 12px;
+      }
+
+      .nav-item.active {
+        background: var(--primary-soft);
+        color: var(--accent);
+        font-weight: 750;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -1935,8 +2384,10 @@
     <header class="top-header">
       <div class="brand">
         <div class="brand-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
-            <path d="M12 5v14M5 12h14"/>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6.5 4H5.2c-.8 0-1.4.6-1.4 1.5v2.3a4.2 4.2 0 0 0 8.4 0V5.5c0-.9-.6-1.5-1.4-1.5H9.5"/>
+            <path d="M8 12v3a4 4 0 0 0 8 0v-3.4a2.4 2.4 0 0 1 4.8 0V15"/>
+            <circle cx="20.8" cy="17.2" r="2.1"/>
           </svg>
         </div>
         <div class="brand-text">
@@ -1945,6 +2396,9 @@
         </div>
       </div>
       <div class="header-actions">
+        <button class="icon-btn" id="btnQuickThemeToggle" title="Chuyển nhanh Light / Dark Mode" aria-label="Chuyển đổi giao diện Sáng / Tối">
+          <span id="quickThemeIcon" style="font-size:17px;line-height:1;">🌙</span>
+        </button>
         <button class="icon-btn" id="btnQuickAdd" title="Thêm từ vựng mới" aria-label="Thêm từ vựng mới">
           <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
         </button>
@@ -1962,10 +2416,11 @@
 
       <!-- VIEW 1: HOME (LEARNING DASHBOARD) -->
       <section class="view active" id="view-home">
-        <!-- Daily Goal Progress & Compact Learning Streak -->
-        <div class="glass-card">
+        <!-- Area A: Welcome Header + Daily Goal Progress & Learning Streak -->
+        <div class="glass-card featured-glass">
           <div class="section-header" style="margin-bottom:8px;">
             <div>
+              <div class="welcome-kicker" id="homeWelcomeGreeting">Medical Learning Hub</div>
               <h2 class="section-title">Today's Learning Goal</h2>
               <p class="section-sub" id="homeDateLabel"></p>
             </div>
@@ -2093,7 +2548,39 @@
           </div>
         </div>
 
-        <!-- Compact Vocabulary Overview -->
+        <!-- Area D: Quick Access Module Cards -->
+        <div class="quick-access-grid" aria-label="Truy cập nhanh các phân hệ">
+          <button type="button" class="quick-access-tile" id="btnQaVocabulary">
+            <span class="qa-icon">📖</span>
+            <div>
+              <div class="qa-label">Vocabulary</div>
+              <div class="qa-sub">Kho từ &amp; Decks</div>
+            </div>
+          </button>
+          <button type="button" class="quick-access-tile" id="btnQaFlashcards">
+            <span class="qa-icon">🃏</span>
+            <div>
+              <div class="qa-label">Flashcards</div>
+              <div class="qa-sub">Lật thẻ 3D</div>
+            </div>
+          </button>
+          <button type="button" class="quick-access-tile" id="btnQaPractice">
+            <span class="qa-icon">🎲</span>
+            <div>
+              <div class="qa-label">Practice</div>
+              <div class="qa-sub">Luyện tập đa dạng</div>
+            </div>
+          </button>
+          <button type="button" class="quick-access-tile" id="btnQaPubMed">
+            <span class="qa-icon">🩺</span>
+            <div>
+              <div class="qa-label">PubMed</div>
+              <div class="qa-sub">Đọc &amp; Dịch báo</div>
+            </div>
+          </button>
+        </div>
+
+        <!-- Area C: Compact Vocabulary Overview -->
         <div class="stats-grid cols-4-md">
           <div class="stat-tile">
             <div class="stat-label">Tổng số từ</div>
@@ -2517,12 +3004,14 @@
     <div class="modal-sheet" style="max-width:760px;">
       <div class="modal-header">
         <h3 class="modal-title" id="articleModalTitle">Chi tiết bài báo PubMed</h3>
-        <div style="display:flex;gap:6px;align-items:center;">
-          <button class="btn btn-sm btn-soft" id="btnToggleTapWords" title="Chạm vào từng từ để thêm từ vựng">Chạm từ: Tắt</button>
-          <button class="icon-btn sm" data-close-modal="articleModal" aria-label="Đóng">✕</button>
+        <div class="article-header-actions">
+          <button type="button" class="btn btn-sm btn-soft" id="btnReaderFocusToggle" title="Ẩn bớt thông tin phụ để tập trung đọc">Tập trung</button>
+          <button type="button" class="btn btn-sm btn-soft" id="btnToggleTapWords" title="Chạm vào từng từ để thêm từ vựng">Chạm từ: Tắt</button>
+          <button type="button" class="icon-btn sm" data-close-modal="articleModal" aria-label="Đóng">✕</button>
         </div>
       </div>
       <div class="modal-body" id="articleDetailBody"></div>
+      <button type="button" class="reader-back-top-fab" id="btnReaderBackTop" title="Cuộn lên đầu bài" aria-label="Cuộn lên đầu bài">↑ Đầu bài</button>
       <div class="modal-footer" id="articleDetailFooter"></div>
     </div>
   </div>
@@ -2567,6 +3056,51 @@
             <option value="light">Sáng (Light Mode)</option>
             <option value="dark">Tối (Dark Mode)</option>
           </select>
+        </div>
+
+        <div class="field">
+          <label for="setFontFamily">Font chữ giao diện &amp; đọc bài (hỗ trợ tiếng Việt)</label>
+          <select id="setFontFamily" class="select">
+            <option value="system">Mặc định hệ thống (SF Pro / Roboto)</option>
+            <option value="be-vietnam">Be Vietnam Pro (Tối ưu dấu tiếng Việt)</option>
+            <option value="inter">Inter (Hiện đại, sắc nét)</option>
+            <option value="jakarta">Plus Jakarta Sans (Mềm mại, hiện đại)</option>
+            <option value="noto-sans">Noto Sans (Chuẩn tiếng Việt &amp; IPA)</option>
+            <option value="merriweather">Merriweather (Serif — Dịu mắt đọc dài)</option>
+            <option value="lora">Lora (Serif — Học thuật thanh lịch)</option>
+          </select>
+          <div id="fontPreviewBox" class="font-preview-box">Phẫu thuật Lồng ngực &amp; Mạch máu — Tiếng Việt rõ dấu, dễ đọc. /θɔːˈræs.ɪk/</div>
+        </div>
+
+        <div class="glass-card compact" style="margin-bottom:14px;">
+          <strong style="font-size:14px;">Đọc bài báo (PubMed Reader)</strong>
+          <p class="small muted" style="margin:3px 0 10px;">Tùy chỉnh cỡ chữ, chiều rộng cột đọc và nút về đầu bài khi đọc PubMed.</p>
+          <div class="field" style="margin-bottom:10px;">
+            <label>Cỡ chữ đọc bài báo</label>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button type="button" class="btn btn-sm btn-soft" id="btnSetReaderFontDown" aria-label="Giảm cỡ chữ">A−</button>
+              <span id="setReaderFontLabel" style="font-weight:750;min-width:44px;text-align:center;font-size:14px;">16px</span>
+              <button type="button" class="btn btn-sm btn-soft" id="btnSetReaderFontUp" aria-label="Tăng cỡ chữ">A+</button>
+              <input type="hidden" id="setReaderFontSize" value="16" />
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:10px;">
+            <label for="setReaderWidth">Độ rộng cột đọc</label>
+            <select id="setReaderWidth" class="select">
+              <option value="full">Tiêu chuẩn (Đầy khung)</option>
+              <option value="narrow">Hẹp học thuật (68 ký tự/dòng)</option>
+            </select>
+          </div>
+          <div class="toggle-row" style="padding:4px 0 0;">
+            <div>
+              <div style="font-size:13.5px;font-weight:600;">Hiển thị nút ↑ Đầu bài khi cuộn</div>
+              <div class="small muted">Hiện nút nổi gọn ở góc dưới khi đọc bài báo dài</div>
+            </div>
+            <label class="toggle-switch" aria-label="Bật hoặc tắt nút về đầu bài">
+              <input type="checkbox" id="setReaderShowBackTop" checked />
+              <span class="toggle-slider"></span>
+            </label>
+          </div>
         </div>
 
         <div class="glass-card compact" style="margin-bottom:14px;">
@@ -3049,7 +3583,7 @@
     ];
 
     const APPEARANCE_PRESETS = [
-      { id: 'fresh-medical', name: 'Fresh Medical', color: '#4ea87a', themeMode: 'light', bgStyle: 'mesh', bgPrimary: '#eff8f2', bgSecondary: '#a4e8c2', showPattern: true, patternIntensity: 45, patternOpacity: 14, glassAlpha: 72, glassBlur: 16, borderAlpha: 14, shadowIntensity: 45, cornerRadius: 22 },
+      { id: 'fresh-medical', name: 'Fresh Medical', color: '#557C62', themeMode: 'light', bgStyle: 'mesh', bgPrimary: '#F5F7F3', bgSecondary: '#DCE8DC', showPattern: true, patternIntensity: 35, patternOpacity: 10, glassAlpha: 84, glassBlur: 14, borderAlpha: 12, shadowIntensity: 30, cornerRadius: 18 },
       { id: 'sage-minimal', name: 'Sage Minimal', color: '#6b8e78', themeMode: 'light', bgStyle: 'dots', bgPrimary: '#f2f5f2', bgSecondary: '#b7cbbd', showPattern: true, patternIntensity: 40, patternOpacity: 16, glassAlpha: 78, glassBlur: 14, borderAlpha: 14, shadowIntensity: 32, cornerRadius: 18 },
       { id: 'ocean-breeze', name: 'Ocean Breeze', color: '#4a9fd8', themeMode: 'light', bgStyle: 'waves', bgPrimary: '#edf6fc', bgSecondary: '#9fd2f4', showPattern: true, patternIntensity: 55, patternOpacity: 18, glassAlpha: 70, glassBlur: 18, borderAlpha: 15, shadowIntensity: 45, cornerRadius: 22 },
       { id: 'lavender-calm', name: 'Lavender Calm', color: '#8c7ae6', themeMode: 'light', bgStyle: 'organic', bgPrimary: '#f4f1fc', bgSecondary: '#c7bbf5', showPattern: true, patternIntensity: 50, patternOpacity: 15, glassAlpha: 74, glassBlur: 16, borderAlpha: 15, shadowIntensity: 40, cornerRadius: 24 },
@@ -3322,6 +3856,7 @@
       voices: [],
       tapWordMode: false,
       currentArticle: null,
+      readerPrefs: { fontSize: 16, narrowWidth: false, focusMode: false, showBackTop: true },
       pmcFullTextCache: {},
       inAppTransCache: {},
       articleTrans: {
@@ -3471,8 +4006,28 @@
       const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       const effective = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
       document.documentElement.setAttribute('data-theme', effective);
+      const qtIcon = document.getElementById('quickThemeIcon');
+      if (qtIcon) qtIcon.textContent = effective === 'dark' ? '☀️' : '🌙';
+      const metaTc = document.querySelector('meta[name="theme-color"]');
+      if (metaTc) metaTc.setAttribute('content', effective === 'dark' ? '#151D19' : '#F5F7F3');
       safeLS.set('medeng_theme', theme);
       applyAppearance();
+    }
+
+    const FONT_FAMILIES = {
+      system: '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      'be-vietnam': '"Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      inter: '"Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      jakarta: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      'noto-sans': '"Noto Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
+      merriweather: '"Merriweather", Georgia, "Times New Roman", serif',
+      lora: '"Lora", Georgia, "Times New Roman", serif'
+    };
+
+    function applyFontFamily(fontKey) {
+      const key = FONT_FAMILIES[fontKey] ? fontKey : 'system';
+      document.documentElement.style.setProperty('--font-sans', FONT_FAMILIES[key]);
+      safeLS.set('medeng_font', key);
     }
 
     function loadVoices() {
@@ -3780,6 +4335,11 @@
       if (lsTheme) settingsMap.theme = lsTheme;
       const lsSort = safeLS.get('medeng_vocab_sort');
       if (lsSort) settingsMap.vocabSort = lsSort;
+      const lsFont = safeLS.get('medeng_font');
+      if (!settingsMap.fontFamily && lsFont) settingsMap.fontFamily = lsFont;
+      if (settingsMap.readerFontSize) state.readerPrefs.fontSize = Math.max(13, Math.min(22, Number(settingsMap.readerFontSize) || 16));
+      if (typeof settingsMap.readerNarrowWidth === 'boolean') state.readerPrefs.narrowWidth = settingsMap.readerNarrowWidth;
+      if (typeof settingsMap.readerShowBackTop === 'boolean') state.readerPrefs.showBackTop = settingsMap.readerShowBackTop;
       if (!settingsMap.appearance) {
         try {
           const lsApp = safeLS.get('medeng_appearance');
@@ -3999,6 +4559,11 @@
       const streakStats = computeStreakStats();
       const goalProg = getTodayGoalProgress();
 
+      const hr = new Date().getHours();
+      const greetEl = document.getElementById('homeWelcomeGreeting');
+      if (greetEl) {
+        greetEl.textContent = hr < 12 ? 'Chào buổi sáng • Medical Learning Hub' : (hr < 18 ? 'Chào buổi chiều • Medical Learning Hub' : 'Chào buổi tối • Medical Learning Hub');
+      }
       document.getElementById('homeDateLabel').textContent = new Date().toLocaleDateString('vi-VN', {
         weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric'
       });
@@ -6699,27 +7264,36 @@
             </div>
           </div>`;
 
+      const rFont = state.readerPrefs?.fontSize || 16;
+      const rNarrow = Boolean(state.readerPrefs?.narrowWidth);
+      const rFocus = Boolean(state.readerPrefs?.focusMode);
+      body.classList.toggle('focus-reading-active', rFocus);
+
       body.innerHTML = `
-        <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
-          <span class="badge ${art.specialty === 'Thoracic Surgery' ? 'badge-green' : 'badge-blue'}">${escapeHtml(art.specialty || '')}</span>
-          ${art.freeFullText ? '<span class="badge badge-yellow">Free Full Text</span>' : ''}
-          <span class="badge badge-neutral">PMID: ${escapeHtml(art.pmid)}</span>
-          ${art.pmcid ? `<span class="badge badge-green">${escapeHtml(art.pmcid)}</span>` : ''}
-        </div>
-        <h2 style="font-size:18px;line-height:1.38;margin:0 0 8px;">${escapeHtml(art.title)}</h2>
-        <div class="small muted" style="margin-bottom:12px;">
-          <div><strong>${escapeHtml(art.journal || '')}</strong> • ${escapeHtml(art.pubDate || '')}</div>
-          ${art.authors?.length ? `<div style="margin-top:3px;">${escapeHtml(art.authors.join(', '))}</div>` : ''}
-          ${art.doi ? `<div style="margin-top:3px;">DOI: ${escapeHtml(art.doi)}</div>` : ''}
-        </div>
+        <div class="article-reader-canvas ${rNarrow ? 'narrow-width' : ''}" id="articleReaderCanvas" style="font-size:${rFont}px;">
+          <div class="article-meta-collapsible">
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px;">
+              <span class="badge ${art.specialty === 'Thoracic Surgery' ? 'badge-green' : 'badge-blue'}">${escapeHtml(art.specialty || '')}</span>
+              ${art.freeFullText ? '<span class="badge badge-yellow">Free Full Text</span>' : ''}
+              <span class="badge badge-neutral">PMID: ${escapeHtml(art.pmid)}</span>
+              ${art.pmcid ? `<span class="badge badge-green">${escapeHtml(art.pmcid)}</span>` : ''}
+            </div>
+          </div>
+          <h2 style="font-size:clamp(18px, 2.5vw, 22px);line-height:1.38;margin:0 0 8px;letter-spacing:-0.01em;">${escapeHtml(art.title)}</h2>
+          <div class="small muted article-meta-collapsible" style="margin-bottom:12px;">
+            <div><strong>${escapeHtml(art.journal || '')}</strong> • ${escapeHtml(art.pubDate || '')}</div>
+            ${art.authors?.length ? `<div style="margin-top:3px;">${escapeHtml(art.authors.join(', '))}</div>` : ''}
+            ${art.doi ? `<div style="margin-top:3px;">DOI: ${escapeHtml(art.doi)}</div>` : ''}
+          </div>
 
-        ${pdfBlock}
+          <div class="article-meta-collapsible">${pdfBlock}</div>
 
-        <div id="articleTranslationTools"></div>
+          <div id="articleTranslationTools"></div>
 
-        <div class="glass-card compact" style="margin-bottom:12px;">
-          <div id="articleReaderLangBar" class="reader-lang-bar"></div>
-          <div id="articleAbstractText"></div>
+          <div class="glass-card compact" style="margin-bottom:12px;">
+            <div id="articleReaderLangBar" class="reader-lang-bar"></div>
+            <div id="articleAbstractText" style="font-size:${rFont}px;"></div>
+          </div>
         </div>
 
         ${art.keywords?.length ? `
@@ -6775,6 +7349,28 @@
 
       renderArticleTranslationTools(art);
       renderArticleReaderText(art);
+
+      applyReaderPrefsToOpenArticle();
+    }
+
+    function applyReaderPrefsToOpenArticle() {
+      const body = document.getElementById('articleDetailBody');
+      const fs = state.readerPrefs?.fontSize || 16;
+      const canvas = document.getElementById('articleReaderCanvas');
+      const absBox = document.getElementById('articleAbstractText');
+      if (canvas) {
+        canvas.style.fontSize = `${fs}px`;
+        canvas.classList.toggle('narrow-width', Boolean(state.readerPrefs.narrowWidth));
+      }
+      if (absBox) absBox.style.fontSize = `${fs}px`;
+      if (body) body.classList.toggle('focus-reading-active', Boolean(state.readerPrefs.focusMode));
+      const focusBtn = document.getElementById('btnReaderFocusToggle');
+      if (focusBtn) focusBtn.classList.toggle('active', Boolean(state.readerPrefs.focusMode));
+      const fab = document.getElementById('btnReaderBackTop');
+      if (fab && body) {
+        const showFab = state.readerPrefs.showBackTop !== false && body.scrollTop > 180;
+        fab.classList.toggle('visible', showFab);
+      }
     }
 
     /* =========================================================================
@@ -7660,6 +8256,22 @@
 
     function openSettingsModal() {
       document.getElementById('setTheme').value = state.settings.theme || 'system';
+      const curFont = state.settings.fontFamily || safeLS.get('medeng_font', 'system') || 'system';
+      const fontSel = document.getElementById('setFontFamily');
+      if (fontSel) {
+        fontSel.value = FONT_FAMILIES[curFont] ? curFont : 'system';
+        const pv = document.getElementById('fontPreviewBox');
+        if (pv) pv.style.fontFamily = FONT_FAMILIES[fontSel.value];
+      }
+      const rFs = state.readerPrefs?.fontSize || 16;
+      const rFsInput = document.getElementById('setReaderFontSize');
+      const rFsLbl = document.getElementById('setReaderFontLabel');
+      if (rFsInput) rFsInput.value = String(rFs);
+      if (rFsLbl) rFsLbl.textContent = `${rFs}px`;
+      const rWidthSel = document.getElementById('setReaderWidth');
+      if (rWidthSel) rWidthSel.value = state.readerPrefs?.narrowWidth ? 'narrow' : 'full';
+      const rBackChk = document.getElementById('setReaderShowBackTop');
+      if (rBackChk) rBackChk.checked = state.readerPrefs?.showBackTop !== false;
       document.getElementById('setAccent').value = state.settings.accent || 'en-US';
       populateVoiceSelect();
       document.getElementById('setDailyNewGoal').value = state.settings.dailyNewWordsGoal || 5;
@@ -7675,6 +8287,10 @@
 
     async function saveSettingsFromModal() {
       const theme = document.getElementById('setTheme').value;
+      const fontFamily = document.getElementById('setFontFamily')?.value || 'system';
+      const readerFontSize = Math.max(13, Math.min(22, Number(document.getElementById('setReaderFontSize')?.value) || 16));
+      const readerNarrowWidth = (document.getElementById('setReaderWidth')?.value || 'full') === 'narrow';
+      const readerShowBackTop = document.getElementById('setReaderShowBackTop')?.checked !== false;
       const accent = document.getElementById('setAccent').value;
       const voiceName = document.getElementById('setVoiceName').value;
       const dailyNewWordsGoal = Math.max(1, Number(document.getElementById('setDailyNewGoal').value) || 5);
@@ -7684,6 +8300,13 @@
       const defaultDeckId = document.getElementById('setDefaultDeck').value;
 
       await saveSetting('theme', theme);
+      await saveSetting('fontFamily', fontFamily);
+      await saveSetting('readerFontSize', readerFontSize);
+      await saveSetting('readerNarrowWidth', readerNarrowWidth);
+      await saveSetting('readerShowBackTop', readerShowBackTop);
+      state.readerPrefs.fontSize = readerFontSize;
+      state.readerPrefs.narrowWidth = readerNarrowWidth;
+      state.readerPrefs.showBackTop = readerShowBackTop;
       await saveSetting('accent', accent);
       await saveSetting('voiceName', voiceName);
       await saveSetting('dailyNewWordsGoal', dailyNewWordsGoal);
@@ -7697,6 +8320,8 @@
       safeLS.set('medeng_sound_volume', String(soundEffectsVolume));
 
       applyTheme(theme);
+      applyFontFamily(fontFamily);
+      applyReaderPrefsToOpenArticle();
       renderHome();
       if (state.currentNav === 'statistics') renderStatistics();
       closeModal('settingsModal');
@@ -8296,8 +8921,34 @@ Output JSON schema:
       });
 
       // Header buttons
+      document.getElementById('btnQuickThemeToggle')?.addEventListener('click', async () => {
+        const curResolved = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+        const nextTheme = curResolved === 'dark' ? 'light' : 'dark';
+        await saveSetting('theme', nextTheme);
+        safeLS.set('medeng_theme', nextTheme);
+        applyTheme(nextTheme);
+        if (state.currentNav === 'statistics') renderStatistics();
+      });
       document.getElementById('btnQuickAdd').addEventListener('click', () => openVocabModal());
       document.getElementById('btnOpenSettings').addEventListener('click', openSettingsModal);
+
+      // Dashboard Quick Access Module Cards
+      document.getElementById('btnQaVocabulary')?.addEventListener('click', () => {
+        switchNav('vocabulary');
+        switchVocabSub('words');
+      });
+      document.getElementById('btnQaFlashcards')?.addEventListener('click', () => {
+        state.practice.selectedDeckIds = ['all'];
+        state.practice.selectedMode = 'flashcard';
+        switchNav('practice');
+        if (state.vocabulary.length > 0) startPracticeSession(null, { mode: 'flashcard', isSrsSession: false });
+        else renderPracticeSelection();
+      });
+      document.getElementById('btnQaPractice')?.addEventListener('click', () => {
+        state.practice.screen = 'selection';
+        switchNav('practice');
+      });
+      document.getElementById('btnQaPubMed')?.addEventListener('click', () => switchNav('pubmed'));
 
       // Home Dashboard 3-Pillar actions
       document.getElementById('dashLearnDeck')?.addEventListener('change', renderHome);
@@ -8428,7 +9079,21 @@ Output JSON schema:
       document.getElementById('libFilterDate').addEventListener('change', renderPubMedViews);
       document.getElementById('libFilterFree').addEventListener('change', renderPubMedViews);
 
-      // Article Reader Tap-Word Toggle & Selection Listener
+      // Article Reader Focus Toggle, Tap-Word Toggle, Back-to-Top FAB & Selection Listener
+      document.getElementById('btnReaderFocusToggle')?.addEventListener('click', () => {
+        state.readerPrefs.focusMode = !state.readerPrefs.focusMode;
+        applyReaderPrefsToOpenArticle();
+      });
+      document.getElementById('btnReaderBackTop')?.addEventListener('click', () => {
+        document.getElementById('articleDetailBody')?.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      document.getElementById('articleDetailBody')?.addEventListener('scroll', () => {
+        const body = document.getElementById('articleDetailBody');
+        const fab = document.getElementById('btnReaderBackTop');
+        if (!body || !fab) return;
+        const showFab = state.readerPrefs.showBackTop !== false && body.scrollTop > 180;
+        fab.classList.toggle('visible', showFab);
+      }, { passive: true });
       document.getElementById('btnToggleTapWords').addEventListener('click', () => {
         if (!state.currentArticle) return;
         state.tapWordMode = !state.tapWordMode;
@@ -8436,6 +9101,27 @@ Output JSON schema:
         renderArticleDetailContent(state.currentArticle);
       });
       document.addEventListener('selectionchange', handleTextSelectionInArticle);
+
+      // Settings Font Live Preview & Reader Font Size Steppers
+      document.getElementById('setFontFamily')?.addEventListener('change', (e) => {
+        const fk = e.target.value;
+        const pv = document.getElementById('fontPreviewBox');
+        if (pv && FONT_FAMILIES[fk]) pv.style.fontFamily = FONT_FAMILIES[fk];
+      });
+      document.getElementById('btnSetReaderFontDown')?.addEventListener('click', () => {
+        const inp = document.getElementById('setReaderFontSize');
+        const lbl = document.getElementById('setReaderFontLabel');
+        const next = Math.max(13, (Number(inp?.value) || 16) - 1);
+        if (inp) inp.value = String(next);
+        if (lbl) lbl.textContent = `${next}px`;
+      });
+      document.getElementById('btnSetReaderFontUp')?.addEventListener('click', () => {
+        const inp = document.getElementById('setReaderFontSize');
+        const lbl = document.getElementById('setReaderFontLabel');
+        const next = Math.min(22, (Number(inp?.value) || 16) + 1);
+        if (inp) inp.value = String(next);
+        if (lbl) lbl.textContent = `${next}px`;
+      });
 
       // Settings Modal
       document.getElementById('btnSaveSettings').addEventListener('click', saveSettingsFromModal);
@@ -8704,11 +9390,13 @@ Output JSON schema:
 
     async function init() {
       applyTheme(safeLS.get('medeng_theme', 'system'));
+      applyFontFamily(safeLS.get('medeng_font', 'system'));
       bindEvents();
       try {
         await DB.open();
         await refreshAllViews();
         applyTheme(state.settings.theme);
+        applyFontFamily(state.settings.fontFamily || safeLS.get('medeng_font', 'system'));
         checkCdnLibraries();
         registerServiceWorker();
         // Auto-fetch daily PubMed articles on open if new day
