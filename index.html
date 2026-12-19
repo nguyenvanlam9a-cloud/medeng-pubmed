@@ -2106,7 +2106,7 @@
     .reader-back-top-fab {
       position: absolute;
       right: 16px;
-      bottom: 70px;
+      bottom: calc(84px + env(safe-area-inset-bottom, 0px));
       z-index: 25;
       padding: 7px 12px;
       border-radius: 999px;
@@ -3100,6 +3100,10 @@
               <input type="checkbox" id="setReaderShowBackTop" checked />
               <span class="toggle-slider"></span>
             </label>
+          </div>
+          <div class="field" style="margin-top:10px;margin-bottom:0;">
+            <label for="setMyMemoryEmail">Email tùy chọn cho dịch trực tiếp MyMemory (tăng hạn mức 5.000 → 50.000 ký tự/ngày)</label>
+            <input type="email" id="setMyMemoryEmail" class="input" placeholder="tenban@email.com (không bắt buộc, không cần mật khẩu)" />
           </div>
         </div>
 
@@ -4298,8 +4302,9 @@
     function getSmartSrsReviewPool(words = state.vocabulary, history = state.reviewHistory) {
       const weaknessMap = buildWordWeaknessMap(history);
       const candidates = words.filter(w => {
+        // Strictly exclude unlearned ('new') words from Review & Smart SRS
+        if (!w || w.status === 'new') return false;
         if (isWordOverdue(w) || isWordDue(w)) return true;
-        if (w.status === 'new') return true;
         const st = weaknessMap.get(w.id);
         if (w.status === 'learning' && st && st.recent.filter(ok => !ok).length >= 2) return true;
         return false;
@@ -4505,29 +4510,41 @@
       return computeStreakStats().currentStreak;
     }
 
-    function getTodayGoalProgress(reviews = state.reviewHistory, settings = state.settings, refDate = new Date()) {
+    function getTodayGoalProgress(reviews = state.reviewHistory, settings = state.settings, refDate = new Date(), vocabList = state.vocabulary) {
       const today = todayKey(refDate);
       const newGoal = Math.max(1, Number(settings.dailyNewWordsGoal) || 5);
       const reviewGoal = Math.max(1, Number(settings.dailyReviewGoal || settings.dailyGoal) || 15);
 
-      const firstSeenDateByVocab = new Map();
-      (reviews || []).forEach(r => {
-        if (!r || !r.vocabId || !r.dateKey) return;
-        const prev = firstSeenDateByVocab.get(r.vocabId);
-        if (!prev || r.dateKey < prev) firstSeenDateByVocab.set(r.vocabId, r.dateKey);
-      });
+      // Only count valid existing vocabulary words (if vocabList is populated) so deleted words never inflate counts
+      const validIds = Array.isArray(vocabList) && vocabList.length > 0
+        ? new Set(vocabList.map(v => v.id))
+        : null;
 
+      // Sort chronologically to reliably detect each word's very first learning event
+      const sorted = [...(reviews || [])]
+        .filter(r => r && r.vocabId && r.dateKey && (!validIds || validIds.has(r.vocabId)))
+        .sort((a, b) => String(a.timestamp || a.dateKey).localeCompare(String(b.timestamp || b.dateKey)));
+
+      const seenEver = new Set();
       const todayNewVocabIds = new Set();
-      let reviewDone = 0;
-      (reviews || []).forEach(r => {
-        if (!r || r.dateKey !== today) return;
-        reviewDone += 1;
-        if (r.wasNew || firstSeenDateByVocab.get(r.vocabId) === today) {
+      const todayReviewVocabIds = new Set();
+
+      for (const r of sorted) {
+        const isFirstEver = !seenEver.has(r.vocabId);
+        seenEver.add(r.vocabId);
+        if (r.dateKey !== today) continue;
+
+        const isNewLearnEvent = r.wasNew === true || (r.wasNew === undefined && isFirstEver);
+        if (isNewLearnEvent) {
           todayNewVocabIds.add(r.vocabId);
+        } else {
+          // Strictly count unique already-learned words reviewed today (deduplicated by vocabId)
+          todayReviewVocabIds.add(r.vocabId);
         }
-      });
+      }
 
       const newDone = todayNewVocabIds.size;
+      const reviewDone = todayReviewVocabIds.size;
       const newPct = Math.min(100, Math.round((newDone / newGoal) * 100));
       const reviewPct = Math.min(100, Math.round((reviewDone / reviewGoal) * 100));
       const allDone = newDone >= newGoal && reviewDone >= reviewGoal;
@@ -4586,7 +4603,8 @@
       document.getElementById('dashNewDoneToday').textContent = `${goalProg.newDone}/${goalProg.newGoal}`;
       const btnLearn = document.getElementById('btnDashStartLearning');
       if (btnLearn) {
-        btnLearn.textContent = newAvail > 0 ? `Start Learning (${Math.min(newAvail, Math.max(1, goalProg.newGoal - goalProg.newDone) || goalProg.newGoal)} từ)` : 'Chưa có từ mới';
+        const nextBatch = Math.min(newAvail, (goalProg.newGoal - goalProg.newDone) > 0 ? (goalProg.newGoal - goalProg.newDone) : goalProg.newGoal);
+        btnLearn.textContent = newAvail > 0 ? `Start Learning (${nextBatch} từ)` : 'Chưa có từ mới';
         btnLearn.disabled = newAvail === 0;
         btnLearn.style.opacity = newAvail === 0 ? '0.6' : '1';
       }
@@ -4604,10 +4622,10 @@
         btnRev.style.opacity = smartReviewPool.length === 0 ? '0.6' : '1';
       }
 
-      // Pillar 3: Test Yourself
+      // Pillar 3: Test Yourself (only learned words — unlearned words stay in Learn New Words)
       const testDeckId = document.getElementById('dashTestDeck')?.value || 'all';
       const testDeckSet = testDeckId !== 'all' ? getVocabIdsForDeck(testDeckId) : null;
-      const testAvail = state.vocabulary.filter(v => !testDeckSet || testDeckSet.has(v.id)).length;
+      const testAvail = state.vocabulary.filter(v => v.status !== 'new' && (!testDeckSet || testDeckSet.has(v.id))).length;
       document.getElementById('dashTestEligible').textContent = testAvail;
       const btnTest = document.getElementById('btnDashStartMixed');
       if (btnTest) {
@@ -4615,10 +4633,9 @@
         btnTest.style.opacity = testAvail === 0 ? '0.6' : '1';
       }
 
-      // Compact Summary Tiles (unique word count, never double-counted)
-      const dueOrNewCount = state.vocabulary.filter(v => isWordDue(v) || v.status === 'new').length;
+      // Compact Summary Tiles (learned due words only — never includes unlearned 'new' words)
       document.getElementById('homeTotalWords').textContent = total;
-      document.getElementById('homeDueCount').textContent = dueOrNewCount;
+      document.getElementById('homeDueCount').textContent = smartReviewPool.length;
       document.getElementById('homeLearningCount').textContent = learning;
       document.getElementById('homeMasteredCount').textContent = mastered;
 
@@ -5721,7 +5738,8 @@
         });
       }
       const mode = state.practice.selectedMode || 'mixed';
-      const scoped = state.vocabulary.filter(v => !vocabSet || vocabSet.has(v.id));
+      // Practice / Review modes strictly include learned words only (exclude status === 'new')
+      const scoped = state.vocabulary.filter(v => v.status !== 'new' && (!vocabSet || vocabSet.has(v.id)));
       if (mode === 'srs') return getSmartSrsReviewPool(scoped, state.reviewHistory);
       if (mode === 'fill') return scoped.filter(v => Boolean(v.enExample && v.enExample.trim()));
       return scoped;
@@ -5923,11 +5941,12 @@
               <span style="font-size:18px;">📚</span>
               <div style="min-width:0;">
                 <div style="font-size:13px;font-weight:700;">All Decks</div>
-                <div class="small muted">${state.vocabulary.length} từ</div>
+                <div class="small muted">${state.vocabulary.filter(v => v.status !== 'new').length} từ đã học</div>
               </div>
             </button>
             ${state.decks.map(d => {
-              const count = getVocabIdsForDeck(d.id).size;
+              const vIds = getVocabIdsForDeck(d.id);
+              const learnedCount = state.vocabulary.filter(v => v.status !== 'new' && vIds.has(v.id)).length;
               const active = !isAll && selDecks.includes(d.id);
               const st = getDeckThemeStyle(d);
               return `
@@ -5935,7 +5954,7 @@
                   <span style="font-size:18px;">${escapeHtml(d.icon || '📘')}</span>
                   <div style="min-width:0;">
                     <div style="font-size:12.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;${st.accent ? `color:${st.titleColor};` : ''}">${escapeHtml(d.name)}</div>
-                    <div class="small muted">${count} từ</div>
+                    <div class="small muted">${learnedCount} từ đã học</div>
                   </div>
                 </button>
               `;
@@ -6037,7 +6056,7 @@
       state.practice.selectedMode = mode;
 
       if (pool.length === 0) {
-        toast('Không có từ nào phù hợp để bắt đầu phiên học.', 'warn');
+        toast('Chưa có từ đã học nào phù hợp để ôn tập. Hãy học từ mới trong mục Learn New Words trước nhé.', 'warn');
         state.practice.screen = 'selection';
         renderPracticeSelection();
         return;
@@ -7376,8 +7395,65 @@
     /* =========================================================================
        14B. PUBMED ARTICLE TRANSLATION (FREE TWO-MODE SYSTEM: GOOGLE + GEMINI PRO)
        ========================================================================= */
-    const MAX_GOOGLE_TRANSLATE_URL_CHARS = 1800;
+    const MAX_GOOGLE_TRANSLATE_URL_CHARS = 900;
     const MYMEMORY_MAX_CHUNK_CHARS = 420;
+
+    function sanitizeTextForExternalTranslate(raw) {
+      return String(raw || '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\r\n?/g, '\n')
+        .replace(/[ \t]+\n/g, '\n')
+        .replace(/\n{3,}/g, '\n\n')
+        .trim();
+    }
+
+    function sleepMs(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    async function tryBrowserLocalTranslator(textList) {
+      try {
+        if (typeof self !== 'undefined' && 'Translator' in self && typeof self.Translator.create === 'function') {
+          const avail = typeof self.Translator.availability === 'function'
+            ? await self.Translator.availability({ sourceLanguage: 'en', targetLanguage: 'vi' })
+            : 'available';
+          if (avail === 'available' || avail === 'downloadable' || avail === 'readily') {
+            const translator = await self.Translator.create({ sourceLanguage: 'en', targetLanguage: 'vi' });
+            const out = [];
+            for (const item of textList) {
+              out.push(item ? String(await translator.translate(item)).trim() : '');
+            }
+            return out;
+          }
+        }
+      } catch {}
+      return null;
+    }
+
+    async function fetchMyMemoryChunk(chunk, email = '') {
+      const base = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(chunk)}&langpair=en|vi`;
+      const url = email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? `${base}&de=${encodeURIComponent(email)}` : base;
+      let lastStatus = 0;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const res = await fetch(url);
+        lastStatus = res.status;
+        if (res.status === 429) {
+          if (attempt === 0) {
+            await sleepMs(1200);
+            continue;
+          }
+          throw new Error(
+            email
+              ? 'MyMemory tạm thời giới hạn tốc độ (HTTP 429). Vui lòng thử lại sau ít phút hoặc dùng Google Translate / Gemini Pro.'
+              : 'MyMemory hết hạn mức ẩn danh (5.000 ký tự/ngày theo IP mạng di động — HTTP 429). Bạn có thể nhập email miễn phí trong Cài đặt → Đọc bài báo để nâng lên 50.000 ký tự/ngày, hoặc dùng Google Translate.'
+          );
+        }
+        if (!res.ok) throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${res.status}).`);
+        return parseMyMemoryResponse(await res.json());
+      }
+      throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${lastStatus || 429}).`);
+    }
 
     function splitParagraphIntoChunks(para, maxChars = MYMEMORY_MAX_CHUNK_CHARS) {
       const clean = String(para || '').replace(/\s+/g, ' ').trim();
@@ -7437,16 +7513,34 @@
       const totalParas = paragraphs.length;
       const pairs = [];
 
-      // Translate title first if available
+      // 1. Try browser-native local Translator API first (unlimited, zero 429, Chrome/Edge)
+      const localTexts = [art.title ? art.title.trim() : '', ...paragraphs];
+      const localOut = await tryBrowserLocalTranslator(localTexts);
+      if (localOut && localOut.length === localTexts.length) {
+        const titleVi = localOut[0] || '';
+        const localPairs = paragraphs.map((en, idx) => ({ en, vi: localOut[idx + 1] || '' }));
+        const fullViText = [titleVi, ...localPairs.map(p => p.vi)].filter(Boolean).join('\n\n');
+        return {
+          provider: 'Trình duyệt nội bộ (Miễn phí không giới hạn)',
+          scope,
+          titleEn: art.title || '',
+          titleVi,
+          pairs: localPairs,
+          fullViText,
+          translatedAt: new Date().toISOString()
+        };
+      }
+
+      // 2. Official MyMemory Public API with polite pacing + optional email quota boost (50k chars/day)
+      const mmEmail = (state.settings?.myMemoryEmail || '').trim();
       let titleVi = '';
       if (art.title && art.title.trim()) {
         if (onProgress) onProgress(`Đang dịch tiêu đề (0/${totalParas} đoạn)...`);
         const tChunks = splitParagraphIntoChunks(art.title.trim(), MYMEMORY_MAX_CHUNK_CHARS);
         const tOut = [];
-        for (const ch of tChunks) {
-          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=en|vi`);
-          if (!res.ok) throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${res.status}).`);
-          tOut.push(parseMyMemoryResponse(await res.json()));
+        for (let k = 0; k < tChunks.length; k++) {
+          if (k > 0) await sleepMs(320);
+          tOut.push(await fetchMyMemoryChunk(tChunks[k], mmEmail));
         }
         titleVi = tOut.join(' ');
       }
@@ -7456,10 +7550,9 @@
         if (onProgress) onProgress(`Đang dịch đoạn ${i + 1}/${totalParas}...`);
         const chunks = splitParagraphIntoChunks(para, MYMEMORY_MAX_CHUNK_CHARS);
         const viParts = [];
-        for (const ch of chunks) {
-          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=en|vi`);
-          if (!res.ok) throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${res.status}).`);
-          viParts.push(parseMyMemoryResponse(await res.json()));
+        for (let k = 0; k < chunks.length; k++) {
+          await sleepMs(320);
+          viParts.push(await fetchMyMemoryChunk(chunks[k], mmEmail));
         }
         pairs.push({ en: para, vi: viParts.join(' ') });
       }
@@ -7539,10 +7632,10 @@
     }
 
     async function safeCopyToClipboard(text) {
-      const value = String(text || '');
+      const value = sanitizeTextForExternalTranslate(text);
       if (!value) return false;
       try {
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function' && window.isSecureContext) {
           await navigator.clipboard.writeText(value);
           return true;
         }
@@ -7550,14 +7643,32 @@
       try {
         const ta = document.createElement('textarea');
         ta.value = value;
-        ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.opacity = '0';
+        ta.style.left = '0';
+        ta.style.top = '0';
+        ta.style.width = '2em';
+        ta.style.height = '2em';
+        ta.style.padding = '0';
+        ta.style.border = 'none';
+        ta.style.outline = 'none';
+        ta.style.boxShadow = 'none';
+        ta.style.background = 'transparent';
+        ta.style.fontSize = '16px';
+        ta.style.opacity = '0.01';
+        ta.contentEditable = 'true';
+        ta.readOnly = false;
         document.body.appendChild(ta);
         ta.focus();
-        ta.select();
+        const range = document.createRange();
+        range.selectNodeContents(ta);
+        const sel = window.getSelection();
+        if (sel) {
+          sel.removeAllRanges();
+          sel.addRange(range);
+        }
+        ta.setSelectionRange(0, value.length);
         const ok = document.execCommand('copy');
+        if (sel) sel.removeAllRanges();
         document.body.removeChild(ta);
         return Boolean(ok);
       } catch {
@@ -7616,31 +7727,22 @@
 
     function extractArticleTextForTranslation(art, scope = 'abstract', fullTextBody = '') {
       if (!art) return { available: false, scope: 'abstract', text: '', charCount: 0 };
-      const titleLine = art.title ? `Title: ${art.title.trim()}` : '';
-      const metaParts = [
-        art.journal ? `Journal: ${art.journal}` : '',
-        art.pubDate ? `Date: ${art.pubDate}` : '',
-        art.authors?.length ? `Authors: ${art.authors.join(', ')}` : '',
-        art.pmid ? `PMID: ${art.pmid}` : '',
-        art.pmcid ? `PMCID: ${art.pmcid}` : ''
-      ].filter(Boolean).join(' | ');
+      const titleLine = art.title ? sanitizeTextForExternalTranslate(art.title) : '';
 
       if (scope === 'fulltext' && hasFreePmcFullText(art) && fullTextBody && fullTextBody.trim()) {
-        const sections = [
+        const sections = sanitizeTextForExternalTranslate([
           titleLine,
-          metaParts,
-          hasValidAbstract(art) ? `ABSTRACT\n${art.abstract.trim()}` : '',
-          `FULL TEXT (PMC OPEN ACCESS)\n${fullTextBody.trim()}`
-        ].filter(Boolean).join('\n\n');
+          hasValidAbstract(art) ? art.abstract.trim() : '',
+          fullTextBody.trim()
+        ].filter(Boolean).join('\n\n'));
         return { available: true, scope: 'fulltext', text: sections, charCount: sections.length };
       }
 
       if (hasValidAbstract(art)) {
-        const sections = [
+        const sections = sanitizeTextForExternalTranslate([
           titleLine,
-          metaParts,
-          `ABSTRACT\n${art.abstract.trim()}`
-        ].filter(Boolean).join('\n\n');
+          art.abstract.trim()
+        ].filter(Boolean).join('\n\n'));
         return { available: true, scope: 'abstract', text: sections, charCount: sections.length };
       }
 
@@ -7649,12 +7751,12 @@
 
     function buildGoogleTranslateUrl(text) {
       const base = 'https://translate.google.com/?sl=en&tl=vi&op=translate';
-      const clean = String(text || '').trim();
+      const clean = sanitizeTextForExternalTranslate(text);
       if (!clean || clean.length > MAX_GOOGLE_TRANSLATE_URL_CHARS) {
         return { url: base, fitsInUrl: false };
       }
       const fullUrl = `${base}&text=${encodeURIComponent(clean)}`;
-      if (fullUrl.length > 4000) {
+      if (fullUrl.length > 1600) {
         return { url: base, fitsInUrl: false };
       }
       return { url: fullUrl, fitsInUrl: true };
@@ -8272,6 +8374,8 @@
       if (rWidthSel) rWidthSel.value = state.readerPrefs?.narrowWidth ? 'narrow' : 'full';
       const rBackChk = document.getElementById('setReaderShowBackTop');
       if (rBackChk) rBackChk.checked = state.readerPrefs?.showBackTop !== false;
+      const mmEmail = document.getElementById('setMyMemoryEmail');
+      if (mmEmail) mmEmail.value = state.settings.myMemoryEmail || '';
       document.getElementById('setAccent').value = state.settings.accent || 'en-US';
       populateVoiceSelect();
       document.getElementById('setDailyNewGoal').value = state.settings.dailyNewWordsGoal || 5;
@@ -8291,6 +8395,7 @@
       const readerFontSize = Math.max(13, Math.min(22, Number(document.getElementById('setReaderFontSize')?.value) || 16));
       const readerNarrowWidth = (document.getElementById('setReaderWidth')?.value || 'full') === 'narrow';
       const readerShowBackTop = document.getElementById('setReaderShowBackTop')?.checked !== false;
+      const myMemoryEmail = (document.getElementById('setMyMemoryEmail')?.value || '').trim();
       const accent = document.getElementById('setAccent').value;
       const voiceName = document.getElementById('setVoiceName').value;
       const dailyNewWordsGoal = Math.max(1, Number(document.getElementById('setDailyNewGoal').value) || 5);
@@ -8304,6 +8409,7 @@
       await saveSetting('readerFontSize', readerFontSize);
       await saveSetting('readerNarrowWidth', readerNarrowWidth);
       await saveSetting('readerShowBackTop', readerShowBackTop);
+      await saveSetting('myMemoryEmail', myMemoryEmail);
       state.readerPrefs.fontSize = readerFontSize;
       state.readerPrefs.narrowWidth = readerNarrowWidth;
       state.readerPrefs.showBackTop = readerShowBackTop;
