@@ -1225,6 +1225,174 @@
       .choice-btn { transition: none !important; }
     }
 
+    /* PubMed Two-Mode Translation Tools */
+    .trans-tools-card {
+      background: var(--glass-bg-strong);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    .trans-mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      margin: 10px 0;
+    }
+
+    .trans-mode-tab {
+      min-height: 40px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+      font-size: 12.5px;
+      font-weight: 700;
+      text-align: center;
+      transition: all 0.16s ease;
+    }
+
+    .trans-mode-tab.active-google {
+      border-color: #1e6fa8;
+      background: rgba(30, 111, 168, 0.12);
+      color: #1e6fa8;
+    }
+
+    .trans-mode-tab.active-gemini {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      color: var(--accent);
+    }
+
+    .trans-scope-pills {
+      display: inline-flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .trans-scope-pill {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 650;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+    }
+
+    .trans-scope-pill.active {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      color: var(--accent);
+    }
+
+    .trans-panel-box {
+      padding: 11px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+    }
+
+    .trans-prompt-preview {
+      width: 100%;
+      min-height: 148px;
+      max-height: 260px;
+      padding: 10px;
+      border-radius: 12px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-bg-strong);
+      color: var(--text-primary);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+      resize: vertical;
+      margin-top: 8px;
+    }
+
+    .trans-status-box {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.48;
+      background: var(--primary-soft);
+      color: var(--text-primary);
+      border: 1px solid var(--glass-border);
+    }
+
+    .trans-status-box.warn {
+      background: var(--status-yellow-bg);
+      color: var(--status-yellow);
+    }
+
+    /* In-App Vietnamese & Bilingual (EN-VN) Reader View */
+    .reader-lang-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .reader-lang-pills {
+      display: inline-flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .reader-lang-pill {
+      min-height: 32px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1.5px solid var(--glass-border);
+      background: var(--glass-bg);
+      color: var(--text-secondary);
+    }
+
+    .reader-lang-pill.active {
+      border-color: var(--accent);
+      background: var(--primary-soft);
+      color: var(--accent);
+    }
+
+    .bilingual-pair {
+      padding: 11px 12px;
+      border-radius: 14px;
+      background: var(--glass-bg);
+      border: 1px solid var(--glass-border);
+      margin-bottom: 10px;
+    }
+
+    .bilingual-en {
+      font-size: 15px;
+      line-height: 1.68;
+      color: var(--text-primary);
+      margin-bottom: 8px;
+    }
+
+    .bilingual-vi {
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: var(--accent);
+      padding-top: 8px;
+      border-top: 1px dashed var(--glass-border);
+      font-weight: 500;
+    }
+
+    .vi-only-para {
+      margin: 0 0 12px;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
     /* PubMed Article Cards */
     .article-card {
       background: var(--glass-bg);
@@ -3154,6 +3322,20 @@
       voices: [],
       tapWordMode: false,
       currentArticle: null,
+      pmcFullTextCache: {},
+      inAppTransCache: {},
+      articleTrans: {
+        activeMode: 'google', // 'google' | 'gemini'
+        scope: 'abstract',    // 'abstract' | 'fulltext'
+        viewLang: 'en',       // 'en' | 'vi' | 'bilingual'
+        geminiPromptOpen: false,
+        manualCopyText: '',
+        statusMsg: '',
+        statusType: 'info',
+        loadingFullText: false,
+        translatingInApp: false,
+        translateProgress: ''
+      },
       importDraft: null,
       charts: { weekly: null, monthly: null },
       dashReviewMode: 'mixed',
@@ -6444,6 +6626,18 @@
       await DB.put('articles', art);
       state.currentArticle = art;
       state.tapWordMode = false;
+      state.articleTrans = {
+        activeMode: 'google',
+        scope: 'abstract',
+        viewLang: 'en',
+        geminiPromptOpen: false,
+        manualCopyText: '',
+        statusMsg: '',
+        statusType: 'info',
+        loadingFullText: false,
+        translatingInApp: false,
+        translateProgress: ''
+      };
       document.getElementById('btnToggleTapWords').textContent = 'Chạm từ: Tắt';
 
       renderArticleDetailContent(art);
@@ -6521,12 +6715,11 @@
 
         ${pdfBlock}
 
+        <div id="articleTranslationTools"></div>
+
         <div class="glass-card compact" style="margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <strong style="font-size:14px;">Abstract</strong>
-            <span class="small muted">${state.tapWordMode ? 'Chạm vào bất kỳ từ nào để thêm vào Vocabulary' : 'Bôi đen từ hoặc bật "Chạm từ" trên iPhone'}</span>
-          </div>
-          <div id="articleAbstractText">${formatAbstractForReader(art.abstract, state.tapWordMode)}</div>
+          <div id="articleReaderLangBar" class="reader-lang-bar"></div>
+          <div id="articleAbstractText"></div>
         </div>
 
         ${art.keywords?.length ? `
@@ -6578,6 +6771,703 @@
           const w = el.dataset.pickWord;
           openVocabFromArticle(art, w);
         });
+      });
+
+      renderArticleTranslationTools(art);
+      renderArticleReaderText(art);
+    }
+
+    /* =========================================================================
+       14B. PUBMED ARTICLE TRANSLATION (FREE TWO-MODE SYSTEM: GOOGLE + GEMINI PRO)
+       ========================================================================= */
+    const MAX_GOOGLE_TRANSLATE_URL_CHARS = 1800;
+    const MYMEMORY_MAX_CHUNK_CHARS = 420;
+
+    function splitParagraphIntoChunks(para, maxChars = MYMEMORY_MAX_CHUNK_CHARS) {
+      const clean = String(para || '').replace(/\s+/g, ' ').trim();
+      if (!clean) return [];
+      if (clean.length <= maxChars) return [clean];
+      const sentences = clean.split(/(?<=[.!?])\s+/);
+      const chunks = [];
+      let buf = '';
+      for (const s of sentences) {
+        if (!s) continue;
+        if (s.length > maxChars) {
+          if (buf) { chunks.push(buf.trim()); buf = ''; }
+          for (let i = 0; i < s.length; i += maxChars) {
+            chunks.push(s.slice(i, i + maxChars).trim());
+          }
+          continue;
+        }
+        if ((buf + ' ' + s).trim().length > maxChars) {
+          if (buf) chunks.push(buf.trim());
+          buf = s;
+        } else {
+          buf = buf ? `${buf} ${s}` : s;
+        }
+      }
+      if (buf) chunks.push(buf.trim());
+      return chunks;
+    }
+
+    function parseMyMemoryResponse(json) {
+      if (!json || typeof json !== 'object') {
+        throw new Error('Phản hồi không hợp lệ từ dịch vụ dịch.');
+      }
+      const status = Number(json.responseStatus || 200);
+      const translated = String(json.responseData?.translatedText || '').trim();
+      if (status === 429 || /MYMEMORY WARNING/i.test(translated) || /QUERY LENGTH LIMIT/i.test(translated)) {
+        throw new Error('Đã đạt giới hạn miễn phí trong ngày của MyMemory. Bạn có thể dùng nút Mở Google Translate dự phòng.');
+      }
+      if (!translated) {
+        throw new Error('Không nhận được văn bản dịch từ MyMemory.');
+      }
+      return translated;
+    }
+
+    async function translateArticleInAppMyMemory(art, scope, fullTextBody, onProgress) {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+        throw new Error('Thiết bị đang ngoại tuyến. Hãy kết nối internet để dịch trực tiếp.');
+      }
+      const rawBody = scope === 'fulltext' && hasFreePmcFullText(art) && fullTextBody
+        ? [hasValidAbstract(art) ? `## Abstract\n\n${art.abstract.trim()}` : '', fullTextBody.trim()].filter(Boolean).join('\n\n')
+        : (hasValidAbstract(art) ? art.abstract.trim() : '');
+
+      if (!rawBody) {
+        throw new Error('Bài báo chưa có Abstract hoặc toàn văn miễn phí để dịch.');
+      }
+
+      const paragraphs = rawBody.split(/\n\n+/).map(p => p.trim()).filter(Boolean);
+      const totalParas = paragraphs.length;
+      const pairs = [];
+
+      // Translate title first if available
+      let titleVi = '';
+      if (art.title && art.title.trim()) {
+        if (onProgress) onProgress(`Đang dịch tiêu đề (0/${totalParas} đoạn)...`);
+        const tChunks = splitParagraphIntoChunks(art.title.trim(), MYMEMORY_MAX_CHUNK_CHARS);
+        const tOut = [];
+        for (const ch of tChunks) {
+          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=en|vi`);
+          if (!res.ok) throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${res.status}).`);
+          tOut.push(parseMyMemoryResponse(await res.json()));
+        }
+        titleVi = tOut.join(' ');
+      }
+
+      for (let i = 0; i < totalParas; i++) {
+        const para = paragraphs[i];
+        if (onProgress) onProgress(`Đang dịch đoạn ${i + 1}/${totalParas}...`);
+        const chunks = splitParagraphIntoChunks(para, MYMEMORY_MAX_CHUNK_CHARS);
+        const viParts = [];
+        for (const ch of chunks) {
+          const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(ch)}&langpair=en|vi`);
+          if (!res.ok) throw new Error(`Lỗi kết nối dịch vụ dịch (HTTP ${res.status}).`);
+          viParts.push(parseMyMemoryResponse(await res.json()));
+        }
+        pairs.push({ en: para, vi: viParts.join(' ') });
+      }
+
+      const fullViText = [titleVi ? `${titleVi}` : '', ...pairs.map(p => p.vi)].filter(Boolean).join('\n\n');
+      return {
+        provider: 'MyMemory (Miễn phí công khai)',
+        scope,
+        titleEn: art.title || '',
+        titleVi,
+        pairs,
+        fullViText,
+        translatedAt: new Date().toISOString()
+      };
+    }
+
+    function renderArticleReaderText(art) {
+      const langBar = document.getElementById('articleReaderLangBar');
+      const box = document.getElementById('articleAbstractText');
+      if (!langBar || !box || !art) return;
+
+      const tState = state.articleTrans;
+      const cacheKey = `${art.pmid}::${tState.scope}`;
+      const cached = state.inAppTransCache[cacheKey] || null;
+      const viewLang = cached ? tState.viewLang : 'en';
+
+      langBar.innerHTML = `
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <strong style="font-size:14px;">${tState.scope === 'fulltext' && cached ? 'Toàn văn &amp; Abstract' : 'Abstract'}</strong>
+          ${cached ? `
+            <div class="reader-lang-pills" role="group" aria-label="Chế độ ngôn ngữ đọc">
+              <button type="button" class="reader-lang-pill ${viewLang === 'en' ? 'active' : ''}" data-reader-lang="en">🇬🇧 Tiếng Anh</button>
+              <button type="button" class="reader-lang-pill ${viewLang === 'vi' ? 'active' : ''}" data-reader-lang="vi">🇻🇳 Tiếng Việt</button>
+              <button type="button" class="reader-lang-pill ${viewLang === 'bilingual' ? 'active' : ''}" data-reader-lang="bilingual">🇬🇧/🇻🇳 Song ngữ</button>
+            </div>
+          ` : ''}
+        </div>
+        <span class="small muted">${viewLang === 'vi' ? 'Bản dịch tự động miễn phí (MyMemory)' : (state.tapWordMode ? 'Chạm vào bất kỳ từ nào để thêm vào Vocabulary' : 'Bôi đen từ hoặc bật "Chạm từ" trên iPhone')}</span>
+      `;
+
+      if (viewLang === 'en' || !cached) {
+        box.innerHTML = formatAbstractForReader(art.abstract, state.tapWordMode);
+      } else if (viewLang === 'vi') {
+        box.innerHTML = `
+          ${cached.titleVi ? `<div style="font-size:16px;font-weight:750;color:var(--accent);margin-bottom:10px;line-height:1.4;">${escapeHtml(cached.titleVi)}</div>` : ''}
+          ${cached.pairs.map(p => `<p class="vi-only-para">${escapeHtml(p.vi)}</p>`).join('')}
+        `;
+      } else {
+        box.innerHTML = `
+          ${cached.titleVi ? `
+            <div class="bilingual-pair">
+              <div class="bilingual-en" style="font-weight:700;">${escapeHtml(cached.titleEn)}</div>
+              <div class="bilingual-vi">${escapeHtml(cached.titleVi)}</div>
+            </div>
+          ` : ''}
+          ${cached.pairs.map(p => `
+            <div class="bilingual-pair">
+              <div class="bilingual-en">${formatAbstractForReader(p.en, state.tapWordMode)}</div>
+              <div class="bilingual-vi">${escapeHtml(p.vi)}</div>
+            </div>
+          `).join('')}
+        `;
+      }
+
+      // Bind language switcher pills (no scroll reset)
+      langBar.querySelectorAll('[data-reader-lang]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.articleTrans.viewLang = btn.dataset.readerLang;
+          renderArticleReaderText(art);
+        });
+      });
+
+      // Re-bind tap-word handlers inside updated box
+      box.querySelectorAll('[data-pick-word]').forEach(el => {
+        el.addEventListener('click', () => openVocabFromArticle(art, el.dataset.pickWord));
+      });
+    }
+
+    async function safeCopyToClipboard(text) {
+      const value = String(text || '');
+      if (!value) return false;
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          await navigator.clipboard.writeText(value);
+          return true;
+        }
+      } catch {}
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.top = '-9999px';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return Boolean(ok);
+      } catch {
+        return false;
+      }
+    }
+
+    function hasValidAbstract(art) {
+      if (!art || !art.abstract) return false;
+      const t = String(art.abstract).trim();
+      return t.length > 0 && t !== 'Bài báo chưa có Abstract.' && t !== 'Bài báo này chưa có Abstract trên PubMed.';
+    }
+
+    function hasFreePmcFullText(art) {
+      return Boolean(art && art.freeFullText && art.pmcid);
+    }
+
+    function parsePmcFullTextXml(xmlText) {
+      const doc = new DOMParser().parseFromString(String(xmlText || ''), 'text/xml');
+      if (doc.querySelector('parsererror')) return '';
+      const blocks = [];
+      const body = doc.querySelector('body');
+      if (!body) return '';
+      const sections = [...body.querySelectorAll(':scope > sec')];
+      if (sections.length > 0) {
+        sections.forEach(sec => {
+          const title = sec.querySelector(':scope > title')?.textContent?.trim();
+          const paras = [...sec.querySelectorAll('p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+          if (title || paras.length) {
+            blocks.push([title ? `## ${title}` : '', ...paras].filter(Boolean).join('\n\n'));
+          }
+        });
+      } else {
+        const paras = [...body.querySelectorAll('p')].map(p => p.textContent.replace(/\s+/g, ' ').trim()).filter(Boolean);
+        if (paras.length) blocks.push(paras.join('\n\n'));
+      }
+      return blocks.join('\n\n').trim();
+    }
+
+    async function fetchPmcFullTextIfAvailable(art) {
+      if (!hasFreePmcFullText(art)) return '';
+      if (state.pmcFullTextCache[art.pmcid]) return state.pmcFullTextCache[art.pmcid];
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return '';
+      try {
+        const url = `https://www.ebi.ac.uk/europepmc/webservices/rest/${encodeURIComponent(art.pmcid)}/fullTextXML`;
+        const res = await fetch(url);
+        if (!res.ok) return '';
+        const xml = await res.text();
+        const parsed = parsePmcFullTextXml(xml);
+        if (parsed) state.pmcFullTextCache[art.pmcid] = parsed;
+        return parsed;
+      } catch {
+        return '';
+      }
+    }
+
+    function extractArticleTextForTranslation(art, scope = 'abstract', fullTextBody = '') {
+      if (!art) return { available: false, scope: 'abstract', text: '', charCount: 0 };
+      const titleLine = art.title ? `Title: ${art.title.trim()}` : '';
+      const metaParts = [
+        art.journal ? `Journal: ${art.journal}` : '',
+        art.pubDate ? `Date: ${art.pubDate}` : '',
+        art.authors?.length ? `Authors: ${art.authors.join(', ')}` : '',
+        art.pmid ? `PMID: ${art.pmid}` : '',
+        art.pmcid ? `PMCID: ${art.pmcid}` : ''
+      ].filter(Boolean).join(' | ');
+
+      if (scope === 'fulltext' && hasFreePmcFullText(art) && fullTextBody && fullTextBody.trim()) {
+        const sections = [
+          titleLine,
+          metaParts,
+          hasValidAbstract(art) ? `ABSTRACT\n${art.abstract.trim()}` : '',
+          `FULL TEXT (PMC OPEN ACCESS)\n${fullTextBody.trim()}`
+        ].filter(Boolean).join('\n\n');
+        return { available: true, scope: 'fulltext', text: sections, charCount: sections.length };
+      }
+
+      if (hasValidAbstract(art)) {
+        const sections = [
+          titleLine,
+          metaParts,
+          `ABSTRACT\n${art.abstract.trim()}`
+        ].filter(Boolean).join('\n\n');
+        return { available: true, scope: 'abstract', text: sections, charCount: sections.length };
+      }
+
+      return { available: false, scope: 'abstract', text: '', charCount: 0 };
+    }
+
+    function buildGoogleTranslateUrl(text) {
+      const base = 'https://translate.google.com/?sl=en&tl=vi&op=translate';
+      const clean = String(text || '').trim();
+      if (!clean || clean.length > MAX_GOOGLE_TRANSLATE_URL_CHARS) {
+        return { url: base, fitsInUrl: false };
+      }
+      const fullUrl = `${base}&text=${encodeURIComponent(clean)}`;
+      if (fullUrl.length > 4000) {
+        return { url: base, fitsInUrl: false };
+      }
+      return { url: fullUrl, fitsInUrl: true };
+    }
+
+    function findRelevantVocabForArticle(articleText, vocabList = state.vocabulary, maxTerms = 25) {
+      const text = String(articleText || '');
+      if (!text.trim() || !Array.isArray(vocabList) || vocabList.length === 0) return [];
+
+      const priorityRank = (spec) => {
+        const s = String(spec || '').toLowerCase();
+        if (s.includes('thoracic')) return 1;
+        if (s.includes('vascular')) return 2;
+        if (s.includes('general')) return 3;
+        return 4;
+      };
+
+      const matched = [];
+      const seenWords = new Set();
+      for (const v of vocabList) {
+        const w = String(v?.word || '').trim();
+        const vi = String(v?.viMeaning || '').trim();
+        if (w.length < 2 || !vi) continue;
+        const key = w.toLowerCase();
+        if (seenWords.has(key)) continue;
+        const escaped = w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        // Whole-word/phrase boundary check to avoid partial false matches
+        const re = new RegExp(`(^|[^a-zA-Z0-9])${escaped}([^a-zA-Z0-9]|$)`, 'i');
+        if (re.test(text)) {
+          seenWords.add(key);
+          matched.push(v);
+        }
+      }
+
+      matched.sort((a, b) => {
+        const pa = priorityRank(a.specialty);
+        const pb = priorityRank(b.specialty);
+        if (pa !== pb) return pa - pb;
+        return String(b.word || '').length - String(a.word || '').length;
+      });
+
+      return matched.slice(0, maxTerms);
+    }
+
+    function buildGeminiTranslationPrompt(art, scope, extractedText, matchedVocab = []) {
+      const scopeLabel = scope === 'fulltext' ? 'Toàn văn miễn phí (PMC Open Access Full Text)' : 'Abstract (Tóm tắt bài báo PubMed)';
+      const glossaryBlock = matchedVocab.length > 0
+        ? [
+            'BẢNG THUẬT NGỮ ƯU TIÊN TỪ VOCABULARY BANK CỦA NGƯỜI HỌC (hãy dùng nhất quán các bản dịch sau khi xuất hiện trong bài):',
+            ...matchedVocab.map(v => `- ${v.word}${v.specialty ? ` [${v.specialty}]` : ''}: ${v.viMeaning}`)
+          ].join('\n')
+        : 'GHI CHÚ THUẬT NGỮ: Không có thuật ngữ trùng khớp trực tiếp trong Vocabulary Bank hiện có; hãy dịch theo thuật ngữ y khoa chuẩn (ưu tiên Ngoại lồng ngực & Ngoại mạch máu) và giữ nhất quán xuyên suốt bài.';
+
+      return [
+        'Bạn là bác sĩ chuyên khoa Ngoại Lồng ngực – Mạch máu kiêm biên dịch viên y khoa học thuật Anh – Việt.',
+        `Hãy dịch nội dung bài báo PubMed dưới đây (${scopeLabel}) từ tiếng Anh sang tiếng Việt theo đúng các yêu cầu sau:`,
+        '',
+        'YÊU CẦU DỊCH THUẬT BẮT BUỘC:',
+        '1. Sử dụng văn phong y khoa học thuật tiếng Việt tự nhiên, mạch lạc và chính xác; không dịch máy móc từng từ.',
+        '2. Ưu tiên thuật ngữ chuyên ngành Ngoại Lồng ngực (Thoracic Surgery) và Ngoại Mạch máu (Vascular Surgery) khi phù hợp, đảm bảo nhất quán thuật ngữ xuyên suốt toàn bài.',
+        '3. Giữ nguyên tên giải phẫu chuẩn, tên thuốc, tên kỹ thuật phẫu thuật, tên thang điểm và các từ viết tắt y khoa chuẩn.',
+        '4. Giữ nguyên tuyệt đối mọi số liệu, đơn vị đo lường, tỷ lệ phần trăm, giá trị thống kê (p-value, CI, HR, OR, IQR, SD...) và kết quả nghiên cứu.',
+        '5. Không tự ý thêm, lược bỏ, suy diễn nội dung; không tự ý rút gọn Abstract hoặc toàn văn.',
+        '6. Giữ nguyên cấu trúc tiêu đề, các đề mục, thứ tự đoạn văn và cấu trúc bảng (nếu có).',
+        '7. Không dịch sai tên tác giả, tên tạp chí, PMID/PMCID và tài liệu tham khảo.',
+        '8. Đối với các thuật ngữ chuyên ngành quan trọng, giữ thuật ngữ tiếng Anh trong ngoặc đơn ngay sau thuật ngữ tiếng Việt ở lần xuất hiện đầu tiên.',
+        '9. Nếu có câu hoặc cụm từ trong nguyên bản không rõ nghĩa hoặc có thể hiểu nhiều cách, hãy đánh dấu [Cần kiểm tra nguyên bản] kèm ghi chú ngắn thay vì tự suy đoán.',
+        '',
+        glossaryBlock,
+        '',
+        '--- NỘI DUNG BÀI BÁO GỐC (TIẾNG ANH) ---',
+        extractedText
+      ].join('\n');
+    }
+
+    function renderArticleTranslationTools(art) {
+      const container = document.getElementById('articleTranslationTools');
+      if (!container || !art) return;
+
+      const tState = state.articleTrans;
+      const hasAbs = hasValidAbstract(art);
+      const hasPmc = hasFreePmcFullText(art);
+
+      // Enforce rule: if article only has Abstract, never allow/show Full Text option
+      if (!hasPmc && tState.scope === 'fulltext') {
+        tState.scope = 'abstract';
+      }
+
+      const cachedFullText = hasPmc ? (state.pmcFullTextCache[art.pmcid] || '') : '';
+      const extracted = extractArticleTextForTranslation(art, tState.scope, cachedFullText);
+      const matchedVocab = extracted.available ? findRelevantVocabForArticle(extracted.text, state.vocabulary) : [];
+      const geminiPrompt = extracted.available ? buildGeminiTranslationPrompt(art, extracted.scope, extracted.text, matchedVocab) : '';
+
+      const noContentNotice = (!hasAbs && !hasPmc)
+        ? `<div class="trans-status-box warn"><strong>Không có nội dung để dịch:</strong> Bài báo này hiện chưa có Abstract hoặc toàn văn miễn phí trên PubMed / PMC.</div>`
+        : '';
+
+      const scopeSelectorHtml = hasPmc
+        ? `<div class="trans-scope-pills" role="group" aria-label="Chọn phạm vi dịch">
+            <button type="button" class="trans-scope-pill ${tState.scope === 'abstract' ? 'active' : ''}" data-trans-scope="abstract">Abstract</button>
+            <button type="button" class="trans-scope-pill ${tState.scope === 'fulltext' ? 'active' : ''}" data-trans-scope="fulltext">${tState.loadingFullText ? '⏳ Đang tải PMC Full Text...' : 'Full Text (PMC miễn phí)'}</button>
+          </div>`
+        : (hasAbs ? `<div class="small muted" style="margin-bottom:8px;">Phạm vi khả dụng: <strong>Abstract</strong> (chỉ hiển thị tùy chọn Toàn văn khi bài có PMC miễn phí)</div>` : '');
+
+      const inAppCached = state.inAppTransCache[`${art.pmid}::${tState.scope}`] || null;
+      const googlePanelHtml = `
+        <div class="trans-panel-box">
+          <div style="font-size:13.5px;font-weight:750;color:#1e6fa8;margin-bottom:4px;">⚡ Mode 1: Dịch tự động miễn phí trực tiếp trong ứng dụng</div>
+          <div class="small muted" style="margin-bottom:10px;">Dịch ngay trong khung đọc (chế độ <strong>Tiếng Việt</strong> hoặc <strong>Song ngữ Anh–Việt</strong>) qua API công khai miễn phí <strong>MyMemory</strong> (không cần API key), kèm dự phòng mở Google Translate nếu cần.</div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-primary" id="btnTransInAppNow" ${(tState.translatingInApp || (!extracted.available && !(hasPmc && tState.scope === 'fulltext'))) ? 'disabled style="opacity:0.6;"' : ''}>
+              ${tState.translatingInApp ? `⏳ ${escapeHtml(tState.translateProgress || 'Đang dịch...')}` : (inAppCached ? '🔄 Dịch lại trong app' : '⚡ Dịch trực tiếp trong app')}
+            </button>
+            ${inAppCached ? '<button type="button" class="btn btn-sm btn-soft" id="btnTransCopyViResult">📋 Copy bản dịch tiếng Việt</button>' : ''}
+            <button type="button" class="btn btn-sm btn-soft" id="btnTransGoogleAuto" ${!extracted.available && !(hasPmc && tState.scope === 'fulltext') ? 'disabled style="opacity:0.55;"' : ''}>Translate – Google Translate</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnTransCopyArticle" ${!extracted.available ? 'disabled style="opacity:0.55;"' : ''}>Copy Article Text</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnTransOpenGoogle">Open Google Translate</button>
+          </div>
+          ${tState.statusMsg ? `<div class="trans-status-box ${tState.statusType === 'warn' ? 'warn' : ''}">${escapeHtml(tState.statusMsg)}</div>` : ''}
+          ${tState.manualCopyText ? `
+            <div class="mt-8">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span class="small" style="font-weight:700;">Sao chép thủ công (Clipboard bị chặn trên trình duyệt này):</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnSelectManualCopy">Chọn toàn bộ</button>
+              </div>
+              <textarea id="transManualCopyBox" class="trans-prompt-preview" readonly>${escapeHtml(tState.manualCopyText)}</textarea>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      const geminiPanelHtml = `
+        <div class="trans-panel-box">
+          <div style="font-size:13.5px;font-weight:750;color:var(--accent);margin-bottom:4px;">✨ Mode 2: Professional Medical Translation – Gemini Pro</div>
+          <div class="small muted" style="margin-bottom:8px;">Quy trình thủ công dùng tài khoản Gemini Pro của bạn (không gọi Gemini API, không tự động nhận lại kết quả). Tự động ghép <strong>${matchedVocab.length} thuật ngữ liên quan</strong> từ Vocabulary Bank vào prompt.</div>
+          ${matchedVocab.length > 0 ? `
+            <div class="chip-group" style="margin-bottom:10px;">
+              ${matchedVocab.slice(0, 8).map(v => `<span class="badge badge-green">${escapeHtml(v.word)} → ${escapeHtml(v.viMeaning)}</span>`).join('')}
+              ${matchedVocab.length > 8 ? `<span class="badge badge-neutral">+${matchedVocab.length - 8} thuật ngữ khác</span>` : ''}
+            </div>
+          ` : ''}
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm btn-primary" id="btnTransGeminiPrepare" ${!extracted.available && !(hasPmc && tState.scope === 'fulltext') ? 'disabled style="opacity:0.55;"' : ''}>Professional Medical Translation – Gemini Pro</button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnTransCopyPrompt" ${!extracted.available ? 'disabled style="opacity:0.55;"' : ''}>Copy Translation Prompt</button>
+            <button type="button" class="btn btn-sm btn-soft" id="btnTransOpenGemini">Open Gemini</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="btnTransCopyOriginal" ${!extracted.available ? 'disabled style="opacity:0.55;"' : ''}>Copy Original Article Text</button>
+          </div>
+          ${tState.statusMsg ? `<div class="trans-status-box ${tState.statusType === 'warn' ? 'warn' : ''}">${escapeHtml(tState.statusMsg)}</div>` : ''}
+          ${tState.geminiPromptOpen && extracted.available ? `
+            <div class="mt-8">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="small muted"><strong>Quy trình:</strong> 1. Copy Translation Prompt → 2. Open Gemini → 3. Dán vào Gemini Pro</span>
+                <button type="button" class="btn btn-sm btn-ghost" id="btnSelectGeminiPrompt">Chọn toàn bộ</button>
+              </div>
+              <textarea id="transGeminiPromptBox" class="trans-prompt-preview" readonly>${escapeHtml(geminiPrompt)}</textarea>
+            </div>
+          ` : ''}
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="trans-tools-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <strong style="font-size:14px;">Translation Tools (Dịch bài báo miễn phí)</strong>
+              <div class="small muted">Chọn chế độ dịch mà vẫn giữ nguyên nội dung tiếng Anh bên dưới</div>
+            </div>
+          </div>
+          ${noContentNotice}
+          ${scopeSelectorHtml}
+          <div class="trans-mode-tabs" role="tablist">
+            <button type="button" class="trans-mode-tab ${tState.activeMode === 'google' ? 'active-google' : ''}" data-trans-mode="google">⚡ Dịch trực tiếp (Miễn phí)</button>
+            <button type="button" class="trans-mode-tab ${tState.activeMode === 'gemini' ? 'active-gemini' : ''}" data-trans-mode="gemini">✨ Gemini Pro (Y khoa chuẩn)</button>
+          </div>
+          ${tState.activeMode === 'google' ? googlePanelHtml : geminiPanelHtml}
+        </div>
+      `;
+
+      // Bind Mode tabs (updates ONLY #articleTranslationTools — never resets scroll position)
+      container.querySelectorAll('[data-trans-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          tState.activeMode = btn.dataset.transMode;
+          tState.statusMsg = '';
+          tState.manualCopyText = '';
+          renderArticleTranslationTools(art);
+        });
+      });
+
+      // Bind Scope selector (Abstract vs PMC Full Text)
+      container.querySelectorAll('[data-trans-scope]').forEach(btn => {
+        btn.addEventListener('click', async () => {
+          const nextScope = btn.dataset.transScope;
+          tState.scope = nextScope;
+          tState.statusMsg = '';
+          tState.manualCopyText = '';
+          if (nextScope === 'fulltext' && hasPmc && !state.pmcFullTextCache[art.pmcid]) {
+            tState.loadingFullText = true;
+            renderArticleTranslationTools(art);
+            const ft = await fetchPmcFullTextIfAvailable(art);
+            tState.loadingFullText = false;
+            if (!ft) {
+              tState.scope = 'abstract';
+              tState.statusType = 'warn';
+              tState.statusMsg = 'Không thể tải toàn văn XML từ Europe PMC (có thể do ngoại tuyến hoặc bài báo chưa cung cấp XML toàn văn). Đã chuyển về Abstract.';
+            }
+          }
+          renderArticleTranslationTools(art);
+          renderArticleReaderText(art);
+        });
+      });
+
+      // Mode 1A: Direct In-App Translation via MyMemory
+      document.getElementById('btnTransInAppNow')?.addEventListener('click', async () => {
+        if (tState.translatingInApp) return;
+        tState.translatingInApp = true;
+        tState.translateProgress = 'Đang chuẩn bị...';
+        tState.statusMsg = '';
+        renderArticleTranslationTools(art);
+
+        try {
+          if (tState.scope === 'fulltext' && hasPmc && !state.pmcFullTextCache[art.pmcid]) {
+            tState.translateProgress = 'Đang tải PMC Full Text...';
+            renderArticleTranslationTools(art);
+            const ft = await fetchPmcFullTextIfAvailable(art);
+            if (!ft) {
+              tState.scope = 'abstract';
+              tState.statusType = 'warn';
+              tState.statusMsg = 'Không tải được toàn văn PMC XML; đang dịch Abstract trực tiếp.';
+            }
+          }
+
+          const result = await translateArticleInAppMyMemory(
+            art,
+            tState.scope,
+            state.pmcFullTextCache[art.pmcid] || '',
+            (msg) => {
+              tState.translateProgress = msg;
+              const b = document.getElementById('btnTransInAppNow');
+              if (b) b.textContent = `⏳ ${msg}`;
+            }
+          );
+
+          state.inAppTransCache[`${art.pmid}::${result.scope}`] = result;
+          tState.viewLang = 'bilingual';
+          tState.statusType = 'info';
+          tState.statusMsg = 'Đã dịch xong và hiển thị chế độ Song ngữ Anh–Việt ngay bên dưới! Bạn có thể chuyển nhanh giữa Tiếng Anh / Tiếng Việt / Song ngữ.';
+          toast('Đã dịch bài báo trực tiếp trong ứng dụng!');
+        } catch (err) {
+          tState.statusType = 'warn';
+          tState.statusMsg = (err && err.message ? err.message : 'Không thể dịch trực tiếp lúc này.') + ' Bạn có thể dùng nút "Translate – Google Translate" làm dự phòng.';
+        } finally {
+          tState.translatingInApp = false;
+          tState.translateProgress = '';
+          renderArticleTranslationTools(art);
+          renderArticleReaderText(art);
+        }
+      });
+
+      // Copy Vietnamese in-app result
+      document.getElementById('btnTransCopyViResult')?.addEventListener('click', async () => {
+        const cachedRes = state.inAppTransCache[`${art.pmid}::${tState.scope}`];
+        if (!cachedRes) return;
+        const copied = await safeCopyToClipboard(cachedRes.fullViText);
+        if (copied) {
+          tState.manualCopyText = '';
+          tState.statusType = 'info';
+          tState.statusMsg = 'Đã sao chép bản dịch tiếng Việt vào Clipboard.';
+          toast('Đã sao chép bản dịch tiếng Việt!');
+        } else {
+          tState.manualCopyText = cachedRes.fullViText;
+          tState.statusType = 'warn';
+          tState.statusMsg = 'Clipboard bị chặn. Hãy sao chép bản dịch tiếng Việt thủ công từ khung bên dưới.';
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 1B: Fallback — Translate to Vietnamese – Google Translate
+      document.getElementById('btnTransGoogleAuto')?.addEventListener('click', async () => {
+        if (tState.scope === 'fulltext' && hasPmc && !state.pmcFullTextCache[art.pmcid]) {
+          tState.loadingFullText = true;
+          renderArticleTranslationTools(art);
+          const ft = await fetchPmcFullTextIfAvailable(art);
+          tState.loadingFullText = false;
+          if (!ft) {
+            tState.scope = 'abstract';
+            tState.statusType = 'warn';
+            tState.statusMsg = 'Không tải được toàn văn PMC XML; đang chuyển sang dịch Abstract.';
+          }
+        }
+        const curExtracted = extractArticleTextForTranslation(art, tState.scope, state.pmcFullTextCache[art.pmcid] || '');
+        if (!curExtracted.available) {
+          tState.statusType = 'warn';
+          tState.statusMsg = 'Bài báo chưa có Abstract hoặc toàn văn miễn phí để dịch.';
+          renderArticleTranslationTools(art);
+          return;
+        }
+        const gt = buildGoogleTranslateUrl(curExtracted.text);
+        if (gt.fitsInUrl) {
+          window.open(gt.url, '_blank', 'noopener,noreferrer');
+          tState.manualCopyText = '';
+          tState.statusType = 'info';
+          tState.statusMsg = 'Đã mở Google Translate trong tab mới kèm nội dung bài báo (English → Vietnamese). Ứng dụng không tự lưu bản dịch từ Google Translate.';
+        } else {
+          const copied = await safeCopyToClipboard(curExtracted.text);
+          window.open(gt.url, '_blank', 'noopener,noreferrer');
+          if (copied) {
+            tState.manualCopyText = '';
+            tState.statusType = 'info';
+            tState.statusMsg = 'Nội dung bài báo khá dài nên đã được sao chép vào Clipboard và mở Google Translate trong tab mới. Hãy dán (Ctrl+V hoặc chạm giữ → Dán trên iPhone) vào ô nhập liệu của Google Translate.';
+          } else {
+            tState.manualCopyText = curExtracted.text;
+            tState.statusType = 'warn';
+            tState.statusMsg = 'Nội dung bài báo dài và trình duyệt chặn Clipboard tự động. Đã mở Google Translate — vui lòng sao chép thủ công nội dung ở khung bên dưới rồi dán vào Google Translate.';
+          }
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 1: Copy Article Text
+      document.getElementById('btnTransCopyArticle')?.addEventListener('click', async () => {
+        const copied = await safeCopyToClipboard(extracted.text);
+        if (copied) {
+          tState.manualCopyText = '';
+          tState.statusType = 'info';
+          tState.statusMsg = `Đã sao chép nội dung bài báo (${extracted.scope === 'fulltext' ? 'Full Text' : 'Abstract'}, ${extracted.charCount} ký tự) vào Clipboard.`;
+          toast('Đã sao chép nội dung bài báo!');
+        } else {
+          tState.manualCopyText = extracted.text;
+          tState.statusType = 'warn';
+          tState.statusMsg = 'Clipboard không khả dụng. Hãy sao chép thủ công từ khung bên dưới.';
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 1: Open Google Translate
+      document.getElementById('btnTransOpenGoogle')?.addEventListener('click', () => {
+        window.open('https://translate.google.com/?sl=en&tl=vi&op=translate', '_blank', 'noopener,noreferrer');
+        tState.statusType = 'info';
+        tState.statusMsg = 'Đã mở Google Translate (English → Vietnamese) trong tab mới.';
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 2: Professional Medical Translation – Gemini Pro
+      document.getElementById('btnTransGeminiPrepare')?.addEventListener('click', async () => {
+        if (tState.scope === 'fulltext' && hasPmc && !state.pmcFullTextCache[art.pmcid]) {
+          tState.loadingFullText = true;
+          renderArticleTranslationTools(art);
+          const ft = await fetchPmcFullTextIfAvailable(art);
+          tState.loadingFullText = false;
+          if (!ft) {
+            tState.scope = 'abstract';
+            tState.statusType = 'warn';
+            tState.statusMsg = 'Không tải được toàn văn PMC XML; đã tạo prompt dịch cho Abstract.';
+          }
+        }
+        tState.geminiPromptOpen = true;
+        if (!tState.statusMsg) {
+          tState.statusType = 'info';
+          tState.statusMsg = `Đã tạo prompt dịch y khoa hoàn chỉnh (${matchedVocab.length} thuật ngữ từ Vocabulary Bank). Nhấn "Copy Translation Prompt" rồi nhấn "Open Gemini" để dán vào tài khoản Gemini Pro của bạn.`;
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 2: Copy Translation Prompt
+      document.getElementById('btnTransCopyPrompt')?.addEventListener('click', async () => {
+        tState.geminiPromptOpen = true;
+        const copied = await safeCopyToClipboard(geminiPrompt);
+        if (copied) {
+          tState.statusType = 'info';
+          tState.statusMsg = 'Đã sao chép Translation Prompt vào Clipboard! Nhấn "Open Gemini" và dán (Ctrl+V / Dán) vào Gemini Pro để nhận bản dịch.';
+          toast('Đã sao chép Translation Prompt!');
+        } else {
+          tState.statusType = 'warn';
+          tState.statusMsg = 'Clipboard không khả dụng. Vui lòng chọn toàn bộ và sao chép prompt thủ công ở khung bên dưới.';
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 2: Open Gemini
+      document.getElementById('btnTransOpenGemini')?.addEventListener('click', () => {
+        window.open('https://gemini.google.com/app', '_blank', 'noopener,noreferrer');
+        tState.statusType = 'info';
+        tState.statusMsg = 'Đã mở Gemini trong tab mới. Hãy dán Translation Prompt vào Gemini Pro để dịch và sao chép bản dịch về sử dụng thủ công.';
+        renderArticleTranslationTools(art);
+      });
+
+      // Mode 2: Copy Original Article Text
+      document.getElementById('btnTransCopyOriginal')?.addEventListener('click', async () => {
+        const copied = await safeCopyToClipboard(extracted.text);
+        if (copied) {
+          tState.statusType = 'info';
+          tState.statusMsg = `Đã sao chép văn bản gốc tiếng Anh (${extracted.charCount} ký tự) vào Clipboard.`;
+          toast('Đã sao chép văn bản gốc bài báo!');
+        } else {
+          tState.geminiPromptOpen = true;
+          tState.statusType = 'warn';
+          tState.statusMsg = 'Clipboard không khả dụng. Bạn có thể sao chép văn bản gốc từ khung prompt bên dưới.';
+        }
+        renderArticleTranslationTools(art);
+      });
+
+      // Manual select helpers
+      document.getElementById('btnSelectManualCopy')?.addEventListener('click', () => {
+        const box = document.getElementById('transManualCopyBox');
+        if (box) { box.focus(); box.select(); }
+      });
+      document.getElementById('btnSelectGeminiPrompt')?.addEventListener('click', () => {
+        const box = document.getElementById('transGeminiPromptBox');
+        if (box) { box.focus(); box.select(); }
       });
     }
 
